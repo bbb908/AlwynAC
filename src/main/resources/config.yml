@@ -1,0 +1,25 @@
+enable-ai: true
+
+aim-cloud:
+  # Warn every online operator once per API outage
+  warn-ops-on-failure: true
+  # mcac_ API key from the mcaimcloud dashboard - https://gamebridgebot.xyz
+  api-key: ""
+  # API probability (0.0 - 1.0) at or above which a response flags the player.
+  threshold: 0.2
+  # Consecutive high-probability responses required before flagging.
+  # 1 = flag on the first response, 2 = require two in a row, etc.
+  min-consecutive: 2
+  # A rotation this soon after an attack belongs to a combat sequence.
+  combat-window-ms: 4000
+  # A pause longer than this starts a new rotation sequence.
+  sequence-gap-ms: 1000
+  # standard      = previous deltaPitch - current deltaPitch
+  # dataset-legacy = previous deltaPitch - previous deltaYaw (matches legit.csv)
+  accel-pitch-mode: standard
+  # false = log "would flag" warnings only; true = call Check.flag.
+  punish: true
+  # Only used when punish is true. Cancels attacks for one second after a flag.
+  mitigate: true
+  # Log every API verdict to the console.
+  debug: true
