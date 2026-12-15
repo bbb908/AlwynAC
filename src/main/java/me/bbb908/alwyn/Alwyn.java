@@ -78,7 +78,7 @@ public final class Alwyn extends JavaPlugin {
         Callable<String> isUsingAPI = new Callable<String>() {
             @Override
             public String call() {
-                return getConfig().getString("aim-cloud.api-key", "").isEmpty() ? "Not using cloud" : "Using cloud";
+                return aimCloudClient.getSettings().hasApiKey() ? "Not using cloud" : "Using cloud";
             }
         };
 

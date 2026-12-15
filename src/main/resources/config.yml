@@ -10,7 +10,8 @@ aim-cloud:
   # Consecutive high-probability responses required before flagging.
   # 1 = flag on the first response, 2 = require two in a row, etc.
   min-consecutive: 2
-  # A rotation this soon after an attack belongs to a combat sequence.
+  # Rotations are buffered so a hit is checked using the aim leading up to it.
+  # A rotation this soon after an attack stays part of the combat sequence.
   combat-window-ms: 4000
   # A pause longer than this starts a new rotation sequence.
   sequence-gap-ms: 1000

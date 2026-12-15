@@ -11,7 +11,7 @@ import me.bbb908.alwyn.Util.ScaffoldingUtil;
 
 public class ScaffoldConsistency extends Check {
     public ScaffoldConsistency() {
-        super("Scaffold","Consistency", CheckType.Scaffold, 5, CheckStatus.Experimental);
+        super("Scaffold","Consistency", CheckType.Scaffold, 5, CheckStatus.Active);
     }
 
     long lastPlace = (long) -9e9;

@@ -28,7 +28,7 @@ public class HeuristicW extends Check {
     int armed = 0;
 
     public HeuristicW() {
-        super("Aim", "AE", CheckType.Heuristic, 6, CheckStatus.Experimental);
+        super("Aim", "W", CheckType.Heuristic, 6, CheckStatus.Experimental);
     }
 
     @Override

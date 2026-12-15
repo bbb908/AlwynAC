@@ -26,11 +26,12 @@ import java.util.concurrent.atomic.AtomicLong;
  * Cloud - sends rotation windows to the mcaimcloud detector and turns its
  * averaged cheat probability into a violation.
  *
- * <p>Samples are only collected while the player has attacked within the
- * configured combat window. Every request contains exactly three complete
- * 30-rotation windows, all taken from the same rotation sequence. A configurable
- * number of consecutive high-probability responses can be required before
- * flagging.</p>
+ * <p>Rotations are buffered continuously per sequence so an attack can be
+ * evaluated immediately using the aim leading up to the hit. While in combat
+ * (within combat-window-ms of an attack), each batch of three complete
+ * 30-rotation windows is sent. Every request contains exactly three complete
+ * 30-rotation windows from the same rotation sequence. A configurable number
+ * of consecutive high-probability responses can be required before flagging.</p>
  */
 public class AimCloud extends Check {
 
@@ -65,10 +66,12 @@ public class AimCloud extends Check {
     public void processPacket(PacketReceiveEvent event) {
         if (PacketCategoryUtil.isAttackPacket(event)) {
             long now = System.currentTimeMillis();
+            long previousAttackAt = lastAttackAt;
             lastAttackAt = now;
             if (now < mitigateUntil) {
                 event.setCancelled(true);
             }
+            handleAttack(now, previousAttackAt);
             return;
         }
 
@@ -116,13 +119,6 @@ public class AimCloud extends Check {
         Batch batch = null;
 
         synchronized (this) {
-            if (!inCombat) {
-                if (!samples.isEmpty() || hasLastRotation) {
-                    resetSequenceLocked();
-                }
-                return;
-            }
-
             if (hasLastRotation && now - lastRotationAt > settings.sequenceGapMs()) {
                 resetSequenceLocked();
             }
@@ -150,6 +146,17 @@ public class AimCloud extends Check {
             hasLastRotation = true;
             lastRotationAt = now;
 
+            if (!inCombat) {
+                // Keep the most recent full request worth of rotations so the
+                // next hit can be evaluated immediately using the aim leading
+                // up to it. No requests are sent outside combat.
+                consecutiveHigh.set(0);
+                while (samples.size() > SAMPLES_PER_REQUEST) {
+                    samples.removeFirst();
+                }
+                return;
+            }
+
             if (samples.size() > MAX_BUFFERED_SAMPLES) {
                 // The API is too slow to keep up. Drop the backlog and start a
                 // fresh sequence rather than sending windows with a gap inside.
@@ -160,6 +167,51 @@ public class AimCloud extends Check {
             if (samples.size() >= SAMPLES_PER_REQUEST && inFlight.get() < MAX_IN_FLIGHT) {
                 batch = takeBatchLocked();
             }
+        }
+
+        if (batch != null) {
+            send(settings, batch);
+        }
+    }
+
+    private void handleAttack(long now, long previousAttackAt) {
+        AimCloudClient client = Alwyn.instance.aimCloudClient;
+        if (client == null) {
+            return;
+        }
+
+        AimCloudClient.Settings settings = client.getSettings();
+        if (!client.canSend()) {
+            client.notifyFailure("No API key configured (aim-cloud.api-key).");
+            return;
+        }
+
+        boolean newCombat = now - previousAttackAt > settings.combatWindowMs();
+        Batch batch = null;
+        int buffered = 0;
+
+        synchronized (this) {
+            if (newCombat) {
+                // A fresh fight starts a fresh streak and invalidates responses
+                // from the previous fight.
+                consecutiveHigh.set(0);
+                sequenceId.incrementAndGet();
+            }
+
+            if (hasLastRotation && now - lastRotationAt > settings.sequenceGapMs()) {
+                resetSequenceLocked();
+            }
+
+            buffered = samples.size();
+
+            if (samples.size() >= SAMPLES_PER_REQUEST && inFlight.get() < MAX_IN_FLIGHT) {
+                batch = takeBatchLocked();
+            }
+        }
+
+        if (newCombat && settings.debug()) {
+            Alwyn.instance.getLogger().info("[AimCloud] " + getProfile().getPlayer().getName()
+                    + " combat started with " + buffered + " buffered rotations.");
         }
 
         if (batch != null) {
@@ -187,6 +239,11 @@ public class AimCloud extends Check {
         if (client == null) {
             inFlight.decrementAndGet();
             return;
+        }
+
+        if (settings.debug()) {
+            Alwyn.instance.getLogger().info("[AimCloud] " + getProfile().getPlayer().getName()
+                    + " sending " + batch.windows().size() + " rotation windows.");
         }
 
         try {
