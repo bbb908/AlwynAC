@@ -9,28 +9,6 @@ import me.bbb908.alwyn.Util.CheckCategories.PacketCategoryUtil;
 import java.util.ArrayDeque;
 import java.util.Deque;
 
-/**
- * HeuristicAI - Alternating aim jitter.
- *
- * "Humanized" aim and jitter macros superimposed on a solver alternate the
- * rotation offset every tick: the view moves a little too far, then a little
- * too short, then too far again. On the packet stream this shows up as the
- * first difference of the packet deltas (the angular acceleration) changing
- * sign almost every packet even while the aim is still tracking the target.
- *
- * Human aim has reversals too, but they are sparse corrective twitches on top
- * of a smooth stroke. In the 20 rotation packets before an attack in
- * condensed-legit.csv, the largest acceleration reversal count is 15 on yaw
- * and 13 on pitch. A per-tick jitter reverses 18 or 19 times out of 19 possible
- * transitions on both axes.
- *
- * A window with at least 17 reversals on one axis and real motion on that axis
- * adds one strike per jittering axis. A both-axis jitter flags that window at
- * once; a yaw-only or pitch-only module needs a second jittering attack window
- * before the buffer reaches the threshold.
- *
- * Legit margin: max reversals 15 (yaw) / 13 (pitch) against the 17 threshold.
- */
 public class HeuristicAI extends Check {
 
     private static final boolean DEBUG = false;
@@ -140,6 +118,13 @@ public class HeuristicAI extends Check {
         }
 
         return reversals;
+    }
+
+    @Override
+    public void resetForRespawn() {
+        super.resetForRespawn();
+        yawDeltas.clear();
+        pitchDeltas.clear();
     }
 
 }

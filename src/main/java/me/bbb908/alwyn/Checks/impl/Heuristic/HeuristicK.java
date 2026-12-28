@@ -20,7 +20,6 @@ public class HeuristicK extends Check {
 
     private long lastHitMillis = 0;
 
-    // Kinematic history for Fitts's Law tracking
     private float lastSignedYaw = 0.0f;
     private float lastDeltaYaw = 0.0f;
     private int postLandingTicks = 0;
@@ -31,7 +30,6 @@ public class HeuristicK extends Check {
         if (aimHandler == null) aimHandler = getProfile().getRotationPacker();
         if (movementHandler == null) movementHandler = getProfile().getMovementPacker();
 
-        // 1. Attack Trigger Listener
         if (event.getPacketType() == PacketType.Play.Client.INTERACT_ENTITY) {
             WrapperPlayClientInteractEntity packet = new WrapperPlayClientInteractEntity(event);
             if (packet.getAction() == WrapperPlayClientInteractEntity.InteractAction.ATTACK) {
@@ -40,29 +38,20 @@ public class HeuristicK extends Check {
             return;
         }
 
-        // 2. Rotation Listener
         boolean isRotation = event.getPacketType() == PacketType.Play.Client.PLAYER_ROTATION
                 || event.getPacketType() == PacketType.Play.Client.PLAYER_POSITION_AND_ROTATION;
 
         if (!isRotation) return;
 
-        // Active exclusively during combat interaction
         boolean inCombat = (System.currentTimeMillis() - lastHitMillis) <= 1250;
         if (!inCombat) {
             trackingLandingPhase = false;
             return;
         }
 
-        // Calculate wrapped signed yaw change: [-180.0, 180.0]
         float currentSignedYaw = wrapAngleTo180(aimHandler.currentYaw - aimHandler.lastYaw);
         float currentDeltaYaw = Math.abs(currentSignedYaw);
 
-        /*
-         * VECTOR 2: Critically Damped Stop (No Overshoot / No Damping Phase)
-         * Detects a massive flick (> 15 deg/tick) that terminates with immediate 
-         * dead-stop locking (< 0.15 deg) for several consecutive ticks without
-         * the required muscular corrective settling phase.
-         */
         if (lastDeltaYaw > 15.0f && currentDeltaYaw < 0.15f) {
             trackingLandingPhase = true;
             postLandingTicks = 0;
@@ -71,12 +60,10 @@ public class HeuristicK extends Check {
         if (trackingLandingPhase) {
             postLandingTicks++;
 
-            // If the player moved substantially after landing, it's a natural corrective phase
             if (currentDeltaYaw > 0.4f) {
                 trackingLandingPhase = false;
                 decreaseBuffer(0.25);
             } 
-            // If they remained frozen dead-center for 4+ ticks (200ms) after a violent flick
             else if (postLandingTicks >= 4) {
                 trackingLandingPhase = false;
                 increaseBuffer(1.75);
@@ -87,12 +74,23 @@ public class HeuristicK extends Check {
                 }
             }
         } else {
-            // Normal human movement decay
             decreaseBuffer(0.15);
         }
 
         this.lastSignedYaw = currentSignedYaw;
         this.lastDeltaYaw = currentDeltaYaw;
+    }
+
+    @Override
+    public void resetForRespawn() {
+        super.resetForRespawn();
+        aimHandler = null;
+        movementHandler = null;
+        lastHitMillis = 0;
+        lastSignedYaw = 0.0f;
+        lastDeltaYaw = 0.0f;
+        postLandingTicks = 0;
+        trackingLandingPhase = false;
     }
 
     private float wrapAngleTo180(float angle) {

@@ -9,29 +9,6 @@ import me.bbb908.alwyn.Util.CheckCategories.PacketCategoryUtil;
 import java.util.ArrayDeque;
 import java.util.Deque;
 
-/**
- * HeuristicAG - Whole-degree quantized steps.
- *
- * Packet aim solutions often work in rounded degrees: the cheat computes a
- * target angle, rounds it to a whole degree and sends the difference. The
- * resulting deltas sit exactly on the 1-degree integer grid instead of on the
- * player's mouse-sensitivity lattice, which is an arbitrary float quantum
- * derived from the client sensitivity.
- *
- * V already checks whether pitch deltas fit the learned mouse lattice. This
- * check looks for the other artifact: almost every delta in the window being
- * an exact integer. A vanilla client only lands on integers by coincidence
- * (or with an implausibly coarse sensitivity), so a whole window of integer
- * steps is a rounding signature rather than human input.
- *
- * At each attack the last 20 rotation deltas are graded per axis. At least 12
- * meaningful deltas must exist, and at least 18 of them must be within 0.002
- * degrees of an integer. One quantized axis starts the buffer; both axes (or
- * the same axis on two attacks) flag.
- *
- * Legit margin: the worst axis window in condensed-legit.csv puts 3.4% of its
- * deltas near an integer, against the 90% requirement.
- */
 public class HeuristicAF extends Check {
 
     private static final boolean DEBUG = false;
@@ -120,6 +97,13 @@ public class HeuristicAF extends Check {
         }
 
         return valid >= MIN_VALUES && quantized >= CONSENSUS;
+    }
+
+    @Override
+    public void resetForRespawn() {
+        super.resetForRespawn();
+        yawDeltas.clear();
+        pitchDeltas.clear();
     }
 
 }

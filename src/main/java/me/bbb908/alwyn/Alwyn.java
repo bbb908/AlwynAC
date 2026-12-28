@@ -9,6 +9,11 @@ import me.bbb908.alwyn.Engines.AimCloudClient;
 import me.bbb908.alwyn.Listeners.LoginProcessor;
 import me.bbb908.alwyn.Listeners.PacketProcessor;
 import me.bbb908.alwyn.Managers.AlertManager;
+import me.bbb908.alwyn.Managers.AnnouncementManager;
+import me.bbb908.alwyn.Managers.DatasetManager;
+import me.bbb908.alwyn.Managers.MitigationManager;
+import me.bbb908.alwyn.Managers.PunishmentManager;
+import me.bbb908.alwyn.Managers.StatsManager;
 import me.bbb908.alwyn.PlayerData.Profile;
 import me.bbb908.alwyn.Util.Metrics;
 import org.bukkit.Bukkit;
@@ -30,6 +35,12 @@ public final class Alwyn extends JavaPlugin {
     public CheckManager checkManager;
     public AimCloudClient aimCloudClient;
     public AlertManager alertManager;
+    public MitigationManager mitigationManager;
+    public PunishmentManager punishmentManager;
+    public AnnouncementManager announcementManager;
+    public StatsManager statsManager;
+    public DatasetManager datasetManager;
+    public volatile long enabledAt = System.currentTimeMillis();
 
     @Override
     public void onLoad() {
@@ -41,8 +52,17 @@ public final class Alwyn extends JavaPlugin {
     public void onEnable() {
         // Plugin startup logic
         instance = this;
+        enabledAt = System.currentTimeMillis();
         saveDefaultConfig();
+        if (!getDataFolder().exists() && !getDataFolder().mkdirs()) {
+            getLogger().warning("[Alwyn] Could not create the plugin data folder.");
+        }
         alertManager = new AlertManager();
+        mitigationManager = new MitigationManager(this);
+        getServer().getPluginManager().registerEvents(mitigationManager, this);
+
+        statsManager = new StatsManager(getDataFolder(), getLogger());
+        datasetManager = new DatasetManager();
 
         aimCloudClient = new AimCloudClient(getConfig());
         if (!aimCloudClient.canSend()) {
@@ -60,6 +80,14 @@ public final class Alwyn extends JavaPlugin {
         PacketEvents.getAPI().init();
 
         checkManager = new CheckManager();
+
+        announcementManager = new AnnouncementManager(this);
+        announcementManager.configure(checkManager.getCheckSettingsManager().getAnnouncementSettings());
+
+        punishmentManager = new PunishmentManager(this);
+        punishmentManager.configure(
+                checkManager.getCheckSettingsManager().isWaveMode(),
+                checkManager.getCheckSettingsManager().getWaveIntervalSeconds());
 
         AlwynCommand commandHandler = new AlwynCommand();
         PluginCommand alwynCommand = getCommand("alwyn");
@@ -88,8 +116,16 @@ public final class Alwyn extends JavaPlugin {
     @Override
     public void onDisable() {
         // Plugin shutdown logic
+        if (announcementManager != null) {
+            announcementManager.shutdown();
+        }
+
         if (aimCloudClient != null) {
             aimCloudClient.close();
+        }
+
+        if (datasetManager != null) {
+            datasetManager.shutdown();
         }
 
         if (PacketEvents.getAPI().isLoaded()) {
@@ -132,6 +168,15 @@ public final class Alwyn extends JavaPlugin {
 
             if (checkManager != null) {
                 checkManager.reloadCheckSettings();
+                if (punishmentManager != null) {
+                    punishmentManager.configure(
+                            checkManager.getCheckSettingsManager().isWaveMode(),
+                            checkManager.getCheckSettingsManager().getWaveIntervalSeconds());
+                }
+                if (announcementManager != null) {
+                    announcementManager.configure(
+                            checkManager.getCheckSettingsManager().getAnnouncementSettings());
+                }
             }
 
             getLogger().info("[Alwyn] Configuration and checks reloaded.");

@@ -130,4 +130,11 @@ public class HeuristicAC extends Check {
         return flips;
     }
 
+    @Override
+    public void resetForRespawn() {
+        super.resetForRespawn();
+        yawWindow.clear();
+        pitchWindow.clear();
+    }
+
 }

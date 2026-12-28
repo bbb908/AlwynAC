@@ -15,7 +15,7 @@ import java.util.List;
 public class ClicksA extends Check {
 
     public ClicksA() {
-        super("Clicks", "A", CheckType.Clicks, 3, CheckStatus.Experimental);
+        super("Clicks", "A", CheckType.Clicks, 3, CheckStatus.Active);
     }
 
     private final List<Double> cps = new ArrayList<>();
@@ -87,7 +87,6 @@ public class ClicksA extends Check {
                             if (currentCps > upperFence) outliers++;
                         }
 
-                        //debug("Outliers: "+outliers+" LF: "+lowerFence+" UF: "+upperFence+" IQR: "+iqrInfo.IQR+" Min: "+MathUtil.min(cps)+" Max: "+MathUtil.max(cps)+" CPS List: "+cps);
 
                         cps.clear();
 
@@ -108,5 +107,14 @@ public class ClicksA extends Check {
 
             lastSwingTime = now;
         }
+    }
+
+    @Override
+    public void resetForRespawn() {
+        super.resetForRespawn();
+        cps.clear();
+        clickIntervals.clear();
+        lastSwingTime = -1L;
+        isDigging = false;
     }
 }

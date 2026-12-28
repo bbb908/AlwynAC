@@ -8,7 +8,6 @@ import me.bbb908.alwyn.Util.CheckCategories.PacketCategoryUtil;
 
 public class HeuristicF extends Check {
 
-    // Thresholds
     private static final double GCD_TOLERANCE = 1E-4;
 
     public HeuristicF() {
@@ -61,5 +60,13 @@ public class HeuristicF extends Check {
         if (a < b) return getGcd(b, a);
         if (Math.abs(b) < GCD_TOLERANCE) return a;
         return getGcd(b, a - Math.floor(a / b) * b);
+    }
+
+    @Override
+    public void resetForRespawn() {
+        super.resetForRespawn();
+        rotationPacketTicks = 0;
+        shouldCancel = false;
+        lastDeltaPitch = 0f;
     }
 }

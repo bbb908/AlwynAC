@@ -17,6 +17,13 @@ public class PacketCategoryUtil {
         return packetType == PacketType.Play.Client.PLAYER_ROTATION || packetType == PacketType.Play.Client.PLAYER_POSITION_AND_ROTATION;
     }
 
+    public static boolean isFlyingPacket(PacketTypeCommon packetType) {
+        return packetType == PacketType.Play.Client.PLAYER_FLYING
+                || packetType == PacketType.Play.Client.PLAYER_POSITION
+                || packetType == PacketType.Play.Client.PLAYER_ROTATION
+                || packetType == PacketType.Play.Client.PLAYER_POSITION_AND_ROTATION;
+    }
+
     public static boolean isAttackPacket(PacketReceiveEvent event) {
 
         if (event.getPacketType() == PacketType.Play.Client.INTERACT_ENTITY) {

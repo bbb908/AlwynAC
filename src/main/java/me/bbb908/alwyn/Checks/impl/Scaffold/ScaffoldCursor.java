@@ -52,9 +52,6 @@ public class ScaffoldCursor extends Check {
         }
         lastPlaceTime = now;
 
-        // - cursorY: Vertical hit coordinate (0.0 to 1.0)
-        // - cursorH: Horizontal hit coordinate along the face (0.0 to 1.0)
-        // - cursorDepth: The axis of the face itself (must be 0.0 or 1.0 in vanilla)
         float cursorY = cursor.getY();
         float cursorH;
         float cursorDepth;
@@ -62,7 +59,7 @@ public class ScaffoldCursor extends Check {
         if (face == BlockFace.NORTH || face == BlockFace.SOUTH) {
             cursorH = cursor.getX();
             cursorDepth = cursor.getZ();
-        } else { // EAST or WEST
+        } else {
             cursorH = cursor.getZ();
             cursorDepth = cursor.getX();
         }
@@ -83,7 +80,6 @@ public class ScaffoldCursor extends Check {
 
         if (samples.size() >= SAMPLE_SIZE) {
             analyzeSamples();
-            // Remove only a few so we have a sliding window rather// than waiting another 12 blocks
             for (int i = 0; i < 4; i++) {
                 samples.pollFirst();
             }
@@ -105,7 +101,7 @@ public class ScaffoldCursor extends Check {
         if (isRotating && stdY < 0.005 && stdH < 0.005) {
             if (increaseBuffer(1.5) >= 3.0) {
                 flag(String.format("Static cursor (stdY=%.4f, stdH=%.4f, stdP=%.2f)", stdY, stdH, stdPitch));
-                setback();
+                mitigateBlockPlacement(2000);
             }
             return;
         }
@@ -113,7 +109,7 @@ public class ScaffoldCursor extends Check {
         if (stdPitch > 1.75 && stdY == 0.0) {
             if (increaseBuffer(1.25) >= 2.5) {
                 flag(String.format("Pitch-Cursor desync (stdP=%.2f, stdY=0.0)", stdPitch));
-                setback();
+                mitigateBlockPlacement(2000);
             }
             return;
         }
@@ -121,7 +117,7 @@ public class ScaffoldCursor extends Check {
         if ((meanY > 0.94 || meanY < 0.06) && stdY < 0.025 && isRotating) {
             if (increaseBuffer(1.0) >= 3.0) {
                 flag(String.format("Edge-lock (meanY=%.3f, stdY=%.4f)", meanY, stdY));
-                setback();
+                mitigateBlockPlacement(2000);
             }
             return;
         }
@@ -195,5 +191,13 @@ public class ScaffoldCursor extends Check {
             this.yaw = yaw;
             this.pitch = pitch;
         }
+    }
+
+    @Override
+    public void resetForRespawn() {
+        super.resetForRespawn();
+        samples.clear();
+        lastBlockPos = null;
+        lastPlaceTime = 0L;
     }
 }

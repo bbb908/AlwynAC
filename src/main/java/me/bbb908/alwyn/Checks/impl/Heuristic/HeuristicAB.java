@@ -83,4 +83,12 @@ public class HeuristicAB extends Check {
         }
     }
 
+    @Override
+    public void resetForRespawn() {
+        super.resetForRespawn();
+        ratioRun = 0;
+        referenceRatio = -1;
+        armed = false;
+    }
+
 }

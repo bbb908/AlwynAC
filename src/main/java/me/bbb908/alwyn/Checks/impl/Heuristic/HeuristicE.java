@@ -73,4 +73,13 @@ public class HeuristicE extends Check {
 
     }
 
+    @Override
+    public void resetForRespawn() {
+        super.resetForRespawn();
+        rots.clear();
+        lastHitNano = 0;
+        aimHandler = null;
+        movementHandler = null;
+    }
+
 }

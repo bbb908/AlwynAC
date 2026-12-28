@@ -12,13 +12,29 @@ public class MovementPacker {
 
     public MoveData currentPosition;
     public MoveData lastPosition;
+    public MoveData lastGroundPosition;
 
     public double deltaXZ;
     public double motionY;
     public double lastMotionY;
     public long lastTeleport = System.currentTimeMillis()-10000;
 
+    public int totalTicks;
+    public int lastVelocityTaken;
+    public boolean onGroundPacket;
+    public boolean lastOnGroundPacket;
+    public boolean jumped;
+    public boolean jumpedLastTick;
+
     public void processMotion(MoveData moveData) {
+
+        ++totalTicks;
+
+        boolean previousJumped = jumped;
+        jumpedLastTick = previousJumped;
+
+        lastOnGroundPacket = onGroundPacket;
+        onGroundPacket = moveData.isOnGround;
 
         currentPosition = moveData;
 
@@ -30,8 +46,39 @@ public class MovementPacker {
 
         }
 
+        double jumpMotion = 0.42;
+        double difference = motionY - jumpMotion;
+        jumped = (Math.abs(difference) <= 0.03125 && lastOnGroundPacket && !onGroundPacket)
+                || (lastOnGroundPacket && !onGroundPacket && motionY > 0);
+
         lastPosition = moveData;
 
+        if (moveData.isOnGround) {
+            lastGroundPosition = moveData;
+        }
+
+    }
+
+    public void processFlying(boolean onGround) {
+
+        ++totalTicks;
+
+        jumpedLastTick = jumped;
+        jumped = false;
+        lastOnGroundPacket = onGroundPacket;
+        onGroundPacket = onGround;
+
+    }
+
+    public void onVelocityTaken() {
+        lastVelocityTaken = totalTicks;
+    }
+
+    public int elapsed(int tick) {
+        if (totalTicks - tick == totalTicks) {
+            return 1000;
+        }
+        return totalTicks - tick;
     }
 
     public void processMovementPacket(WrapperPlayClientPlayerPositionAndRotation packet) {
@@ -52,6 +99,30 @@ public class MovementPacker {
         currentPosition = data;
         lastPosition = data;
         motionY = 0;
+        onGroundPacket = data.isOnGround;
+        lastOnGroundPacket = data.isOnGround;
+        jumped = false;
+        jumpedLastTick = false;
+
+        lastTeleport = System.currentTimeMillis();
+
+    }
+
+    public void resetForRespawn(MoveData data) {
+
+        currentPosition = data;
+        lastPosition = data;
+        lastGroundPosition = data.isOnGround ? data : null;
+        deltaXZ = 0;
+        motionY = 0;
+        lastMotionY = 0;
+
+        totalTicks = 0;
+        lastVelocityTaken = 0;
+        onGroundPacket = data.isOnGround;
+        lastOnGroundPacket = data.isOnGround;
+        jumped = false;
+        jumpedLastTick = false;
 
         lastTeleport = System.currentTimeMillis();
 

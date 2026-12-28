@@ -32,7 +32,6 @@ public class ScaffoldRots extends Check {
             if (rotationHandler.deltaYaw > 15) {
                 if (increaseBuffer(1) > 2) {
                     flag("DY: "+rotationHandler.deltaYaw);
-                    event.setCancelled(true);
                 }
                 return;
             }
@@ -40,7 +39,6 @@ public class ScaffoldRots extends Check {
             if (rotationHandler.deltaPitch > 5) {
                 if (increaseBuffer(1) > 2) {
                     flag("DP: "+rotationHandler.deltaPitch);
-                    event.setCancelled(true);
                 }
                 return;
             }

@@ -106,4 +106,11 @@ public class HeuristicAD extends Check {
         return agree >= CONSENSUS ? 1 : 0;
     }
 
+    @Override
+    public void resetForRespawn() {
+        super.resetForRespawn();
+        yawWindow.clear();
+        pitchWindow.clear();
+    }
+
 }

@@ -41,12 +41,6 @@ public class ScaffoldTiming extends Check {
 
             if (System.currentTimeMillis() - lastCheck >= 1000) {
 
-                /*
-                getProfile().getPlayer().sendMessage("** Scaffold Check Debug **");
-                getProfile().getPlayer().sendMessage("Failed attempts: "+failedAttempts);
-                getProfile().getPlayer().sendMessage("Blocks Placed: "+blocks);
-                getProfile().getPlayer().sendMessage("Placed-Failed Ratio: "+(blocks/(failedAttempts+blocks)));
-                 */
 
                 if (blocks > 4 && (blocks/(failedAttempts+blocks)) == 1) {
                     if (increaseBuffer(1) >= 2) {
@@ -61,6 +55,14 @@ public class ScaffoldTiming extends Check {
 
         }
 
+    }
+
+    @Override
+    public void resetForRespawn() {
+        super.resetForRespawn();
+        blocks = 0;
+        failedAttempts = 0;
+        lastCheck = 0L;
     }
 
 }

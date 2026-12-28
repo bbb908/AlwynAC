@@ -20,6 +20,8 @@ public class ScaffoldConsistency extends Check {
     @Override
     public void processPacket(PacketReceiveEvent event) {
 
+        if (event.getPacketType() != PacketType.Play.Client.PLAYER_BLOCK_PLACEMENT) return;
+
         WrapperPlayClientPlayerBlockPlacement packet = new WrapperPlayClientPlayerBlockPlacement(event);
 
         if (packet.getFace() == BlockFace.DOWN || packet.getFace() == BlockFace.UP) return;
@@ -38,6 +40,7 @@ public class ScaffoldConsistency extends Check {
                     if (finalDiff < 10) {
                         if (increaseBuffer(1) >= 3) {
                             flag("Consistent placing. Differentiation: "+finalDiff);
+                            mitigateBlockPlacement(500);
                         }
                     } else resetBuffer();
                 }
@@ -50,6 +53,13 @@ public class ScaffoldConsistency extends Check {
 
         }
 
+    }
+
+    @Override
+    public void resetForRespawn() {
+        super.resetForRespawn();
+        lastPlace = (long) -9e9;
+        lastDiff = (long) -9e9;
     }
 
 }

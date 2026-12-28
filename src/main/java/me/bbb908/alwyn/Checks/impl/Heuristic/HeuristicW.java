@@ -101,4 +101,12 @@ public class HeuristicW extends Check {
         return true;
     }
 
+    @Override
+    public void resetForRespawn() {
+        super.resetForRespawn();
+        yawDeltas.clear();
+        pitchDeltas.clear();
+        armed = 0;
+    }
+
 }

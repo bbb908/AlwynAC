@@ -78,4 +78,13 @@ public class HeuristicB extends Check {
         return !blockUnder.isSolid();
     }
 
+    @Override
+    public void resetForRespawn() {
+        super.resetForRespawn();
+        lastAccel = -9e9f;
+        rotationPacketTicks = 0;
+        acceleratedTicks = 0;
+        shouldCancel = false;
+    }
+
 }

@@ -22,17 +22,6 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 
-/**
- * Cloud - sends rotation windows to the mcaimcloud detector and turns its
- * averaged cheat probability into a violation.
- *
- * <p>Rotations are buffered continuously per sequence so an attack can be
- * evaluated immediately using the aim leading up to the hit. While in combat
- * (within combat-window-ms of an attack), each batch of three complete
- * 30-rotation windows is sent. Every request contains exactly three complete
- * 30-rotation windows from the same rotation sequence. A configurable number
- * of consecutive high-probability responses can be required before flagging.</p>
- */
 public class AimCloud extends Check {
 
     private static final int WINDOW_SIZE = AimCloudClient.WINDOW_SIZE;
@@ -41,7 +30,7 @@ public class AimCloud extends Check {
 
     private static final int MAX_IN_FLIGHT = 2;
     private static final int MAX_BUFFERED_SAMPLES = SAMPLES_PER_REQUEST * 2;
-    private static final long MITIGATION_MS = 1000L;
+    private static final long MITIGATION_MS = 5000L;
 
     private final ArrayDeque<AimCloudClient.Rotation> samples = new ArrayDeque<>();
     private final AtomicInteger inFlight = new AtomicInteger();
@@ -56,7 +45,6 @@ public class AimCloud extends Check {
     private long lastRotationAt;
 
     private volatile long lastAttackAt;
-    private volatile long mitigateUntil;
 
     public AimCloud() {
         super("Cloud", "ML", CheckType.Rotation, 5, CheckStatus.Active);
@@ -68,9 +56,6 @@ public class AimCloud extends Check {
             long now = System.currentTimeMillis();
             long previousAttackAt = lastAttackAt;
             lastAttackAt = now;
-            if (now < mitigateUntil) {
-                event.setCancelled(true);
-            }
             handleAttack(now, previousAttackAt);
             return;
         }
@@ -147,9 +132,6 @@ public class AimCloud extends Check {
             lastRotationAt = now;
 
             if (!inCombat) {
-                // Keep the most recent full request worth of rotations so the
-                // next hit can be evaluated immediately using the aim leading
-                // up to it. No requests are sent outside combat.
                 consecutiveHigh.set(0);
                 while (samples.size() > SAMPLES_PER_REQUEST) {
                     samples.removeFirst();
@@ -158,8 +140,6 @@ public class AimCloud extends Check {
             }
 
             if (samples.size() > MAX_BUFFERED_SAMPLES) {
-                // The API is too slow to keep up. Drop the backlog and start a
-                // fresh sequence rather than sending windows with a gap inside.
                 resetSequenceLocked();
                 return;
             }
@@ -192,8 +172,6 @@ public class AimCloud extends Check {
 
         synchronized (this) {
             if (newCombat) {
-                // A fresh fight starts a fresh streak and invalidates responses
-                // from the previous fight.
                 consecutiveHigh.set(0);
                 sequenceId.incrementAndGet();
             }
@@ -354,7 +332,7 @@ public class AimCloud extends Check {
         }
 
         if (settings.mitigate()) {
-            mitigateUntil = System.currentTimeMillis() + MITIGATION_MS;
+            mitigateAttack(95.0, MITIGATION_MS);
         }
 
         flag("ML " + info);
@@ -369,6 +347,16 @@ public class AimCloud extends Check {
         lastDeltaPitch = 0.0f;
         lastRotationAt = 0L;
         consecutiveHigh.set(0);
+    }
+
+    @Override
+    public void resetForRespawn() {
+        super.resetForRespawn();
+        synchronized (this) {
+            resetSequenceLocked();
+            sequenceId.incrementAndGet();
+            lastAttackAt = 0L;
+        }
     }
 
     private static Throwable unwrap(Throwable throwable) {

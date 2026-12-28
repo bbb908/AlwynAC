@@ -100,4 +100,14 @@ public class ClicksD extends Check {
             lastSwingTime = now;
         }
     }
+
+    @Override
+    public void resetForRespawn() {
+        super.resetForRespawn();
+        cps.clear();
+        clickIntervals.clear();
+        lastSwingTime = -1L;
+        isDigging = false;
+        lastCps = -1;
+    }
 }

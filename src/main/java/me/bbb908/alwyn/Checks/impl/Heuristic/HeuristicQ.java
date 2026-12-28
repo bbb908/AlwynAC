@@ -9,13 +9,12 @@ import me.bbb908.alwyn.Util.CheckCategories.PacketCategoryUtil;
 
 public class HeuristicQ extends Check {
 
-    // ---- tunables (collect real data before trusting these) ----
-    private static final int WINDOW = 40;            // samples per window
-    private static final int EVAL_INTERVAL = 10;    // re-evaluate every N new samples
-    private static final int COMBAT_TICKS = 40;     // rotation packets after an attack we keep sampling
-    private static final double MIN_SD2 = 2.0;      // ignore windows with little movement (degrees)
-    private static final double HIGH_RATIO = 0.95;  // circular cloud -> noise / snap
-    private static final double LOW_RATIO = 0.04;   // collapsed onto diagonal -> too perfect
+    private static final int WINDOW = 40;
+    private static final int EVAL_INTERVAL = 10;
+    private static final int COMBAT_TICKS = 40;
+    private static final double MIN_SD2 = 2.0;
+    private static final double HIGH_RATIO = 0.95;
+    private static final double LOW_RATIO = 0.04;
     private static final double FLAG_BUFFER = 4.0;
 
     public HeuristicQ() {
@@ -40,18 +39,15 @@ public class HeuristicQ extends Check {
 
         RotationPacker rp = getProfile().getRotationPacker();
 
-        // packer not primed yet
         if (rp.deltaYaw == -9e9f || rp.lastDeltaYaw == -9e9f) return;
 
         if (combatTicks <= 0) {
-            // out of combat: drop stale data so windows never span two fights
             if (yaw.size > 0) { yaw.clear(); pitch.clear(); sinceEval = 0; }
             decreaseBuffer(0.02);
             return;
         }
         combatTicks--;
 
-        // signed deltas keep direction information, which matters for the plot
         yaw.add(rp.signedDeltaYaw);
         pitch.add(rp.signedDeltaPitch);
 
@@ -62,7 +58,6 @@ public class HeuristicQ extends Check {
         Poincare py = compute(yaw);
         Poincare pp = compute(pitch);
 
-        // Yaw is the primary signal; pitch is too small/quantized in many fights
         if (py.sd2 < MIN_SD2) {
             decreaseBuffer(0.25);
             return;
@@ -71,7 +66,6 @@ public class HeuristicQ extends Check {
         boolean tooCircular = py.ratio > HIGH_RATIO;
         boolean tooLinear = py.ratio < LOW_RATIO;
 
-        // pitch corroboration: only counts if pitch actually moved
         boolean pitchMoved = pp.sd2 > 0.5;
         boolean pitchSuspicious = pitchMoved && (pp.ratio > HIGH_RATIO || pp.ratio < LOW_RATIO);
 
@@ -87,9 +81,8 @@ public class HeuristicQ extends Check {
         }
     }
 
-    /** SD1/SD2 of the Poincare plot (x_t, x_t+1) over the window. */
     private static Poincare compute(Window w) {
-        int n = w.size - 1; // number of (x_t, x_t+1) pairs
+        int n = w.size - 1;
         double sqrt2 = Math.sqrt(2.0);
 
         double meanDiff = 0, meanSum = 0;
@@ -121,7 +114,6 @@ public class HeuristicQ extends Check {
         double sd1, sd2, ratio;
     }
 
-    /** Fixed-size ring buffer of doubles, oldest-first indexing. */
     private static class Window {
         final double[] data;
         int head = 0, size = 0;
@@ -137,5 +129,14 @@ public class HeuristicQ extends Check {
         double get(int i) { return data[(head + i) % data.length]; }
 
         void clear() { head = 0; size = 0; }
+    }
+
+    @Override
+    public void resetForRespawn() {
+        super.resetForRespawn();
+        yaw.clear();
+        pitch.clear();
+        combatTicks = 0;
+        sinceEval = 0;
     }
 }

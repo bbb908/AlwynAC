@@ -80,13 +80,13 @@ public class HeuristicH extends Check {
 
                     if (outliers >= 1) {
                         if ((outBuffer++) >= 3) {
-                            flag("Weighted Analysis :: Outliers: "+outliers+" LF: "+lowerFence+" UF: "+upperFence+" IQR: "+iqrInfo.IQR);
+                            //flag("Weighted Analysis :: Outliers: "+outliers+" LF: "+lowerFence+" UF: "+upperFence+" IQR: "+iqrInfo.IQR);
                         }
                     } else outBuffer = 0;
 
                     if (iqrInfo.IQR >= 1) {
                         if (increaseBuffer(1) >= 3) {
-                            flag("Weighted Analysis :: Outliers: "+outliers+" LF: "+lowerFence+" UF: "+upperFence+" IQR: "+iqrInfo.IQR);
+                            //flag("Weighted Analysis :: Outliers: "+outliers+" LF: "+lowerFence+" UF: "+upperFence+" IQR: "+iqrInfo.IQR);
                         }
                     } else resetBuffer();
 
@@ -111,6 +111,17 @@ public class HeuristicH extends Check {
 
         }
 
+    }
+
+    @Override
+    public void resetForRespawn() {
+        super.resetForRespawn();
+        rots.clear();
+        lastHitNano = 0;
+        aimHandler = null;
+        movementHandler = null;
+        weightList.clear();
+        outBuffer = 0;
     }
 
 }

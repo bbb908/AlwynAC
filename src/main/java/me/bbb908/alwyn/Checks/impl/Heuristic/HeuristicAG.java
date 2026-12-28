@@ -6,27 +6,6 @@ import me.bbb908.alwyn.Checks.CheckStatus;
 import me.bbb908.alwyn.Checks.CheckType;
 import me.bbb908.alwyn.Util.CheckCategories.PacketCategoryUtil;
 
-/**
- * HeuristicAH - Constant deceleration ramp.
- *
- * Linear aim interpolation decelerates by the same absolute amount every tick
- * while closing the last part of a rotation: delta[n] = delta[n-1] - step. The
- * packet stream therefore has a constant non-zero second difference on an
- * axis for the whole tail of the correction. Eased solvers that use a linear
- * falloff, and scripted "slow down" aim, produce the same signature.
- *
- * Human deceleration is not that regular: the hand ends a flick with a
- * corrective kick and then makes fresh micro-corrections, so second
- * differences change sign or magnitude constantly. In condensed-legit.csv the
- * longest near-constant deceleration chain is 3 deltas on either axis, with
- * steps of 0.4 degrees or more and a 15% acceleration tolerance.
- *
- * A chain of 10 decelerating deltas flags immediately. AA covers geometric
- * (exponential) decay and X covers increasing ramps; this check covers the
- * linear falloff between them.
- *
- * Legit margin: full-pass max chain = 3 on either axis.
- */
 public class HeuristicAG extends Check {
 
     private static final boolean DEBUG = false;
@@ -107,6 +86,14 @@ public class HeuristicAG extends Check {
         previous[axis] = current;
 
         return struck;
+    }
+
+    @Override
+    public void resetForRespawn() {
+        super.resetForRespawn();
+        previous = new double[]{-9e9, -9e9};
+        previous2 = new double[]{-9e9, -9e9};
+        run = new int[]{0, 0};
     }
 
 }

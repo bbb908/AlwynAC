@@ -4,15 +4,17 @@ main: me.bbb908.alwyn.Alwyn
 api-version: '1.17'
 authors: [ bbb908 ]
 description: Alwyn packet based anticheat
-depend: [packetevents]
 commands:
   alwyn:
     description: Alwyn anticheat commands
-    usage: /alwyn <alerts|status|reload>
+    usage: /alwyn <alerts|status|reload|ban <player> <true|false>|dataset>
 permissions:
   alwyn.alerts:
     description: Receive Alwyn violation alerts
     default: op
   alwyn.command:
     description: Use /alwyn status and /alwyn reload
+    default: op
+  alwyn.ban:
+    description: Use /alwyn ban
     default: op

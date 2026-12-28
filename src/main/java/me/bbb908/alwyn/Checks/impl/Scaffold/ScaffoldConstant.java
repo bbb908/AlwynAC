@@ -49,4 +49,10 @@ public class ScaffoldConstant extends Check {
         }
 
     }
+
+    @Override
+    public void resetForRespawn() {
+        super.resetForRespawn();
+        lastDist = 0;
+    }
 }

@@ -20,18 +20,15 @@ public class HeuristicM extends Check {
         super("Aim", "M", CheckType.Heuristic, 10, CheckStatus.Experimental);
     }
 
-    // Kinematic tracking state
     private float lastYaw = Float.NaN;
     private float lastPitch = Float.NaN;
     private float lastVYaw = 0.0F;
     private float lastVPitch = 0.0F;
 
-    // Combat tracking window (in milliseconds)
     private long lastHitMs = 0L;
     private static final long COMBAT_WINDOW_MS = 1500L;
     private static final int MIN_SAMPLE_SIZE = 20;
 
-    // Metric collection pairs: (ln(Curvature), ln(Speed))
     private final List<KinematicPair> samples = new ArrayList<>();
 
     private RotationPacker aimHandler = null;
@@ -42,7 +39,6 @@ public class HeuristicM extends Check {
         if (aimHandler == null) aimHandler = getProfile().getRotationPacker();
         if (movementHandler == null) movementHandler = getProfile().getMovementPacker();
 
-        // 1. Combat Trigger Registration
         if (event.getPacketType() == PacketType.Play.Client.INTERACT_ENTITY) {
             WrapperPlayClientInteractEntity packet = new WrapperPlayClientInteractEntity(event);
             if (packet.getAction() == WrapperPlayClientInteractEntity.InteractAction.ATTACK) {
@@ -51,7 +47,6 @@ public class HeuristicM extends Check {
             return;
         }
 
-        // 2. Parse Rotation Packets
         boolean isRot = event.getPacketType() == PacketType.Play.Client.PLAYER_ROTATION;
         boolean isPosRot = event.getPacketType() == PacketType.Play.Client.PLAYER_POSITION_AND_ROTATION;
 
@@ -70,71 +65,55 @@ public class HeuristicM extends Check {
             currentPitch = p.getPitch();
         }
 
-        // First frame initialization
         if (Float.isNaN(lastYaw) || Float.isNaN(lastPitch)) {
             lastYaw = currentYaw;
             lastPitch = currentPitch;
             return;
         }
 
-        // 3. Compute First Derivatives (Signed Angular Velocities)
         float dYaw = wrapDegrees(currentYaw - lastYaw);
         float dPitch = currentPitch - lastPitch;
 
-        // 4. Compute Second Derivatives (Signed Angular Accelerations)
         float accelYaw = dYaw - lastVYaw;
         float accelPitch = dPitch - lastVPitch;
 
-        // Filter extreme pitch limits (prevent Gimbal Lock / Polar Coordinate singularities)
         boolean pitchClamped = Math.abs(currentPitch) >= 89.0F || Math.abs(lastPitch) >= 89.0F;
 
-        // Only sample kinematics during high-engagement combat states
         boolean inCombat = (System.currentTimeMillis() - lastHitMs) <= COMBAT_WINDOW_MS;
 
         if (inCombat && !pitchClamped) {
             double speedSq = (dYaw * dYaw) + (dPitch * dPitch);
             double speed = Math.sqrt(speedSq);
 
-            // Numerator of curvature: |Yaw' * Pitch'' - Pitch' * Yaw''|
             double num = Math.abs((dYaw * accelPitch) - (dPitch * accelYaw));
-            // Denominator of curvature: (Speed^2)^(3/2) = Speed^3
             double denom = speedSq * speed;
 
-            // Biological filtering: Exclude mouse-lift/micro-jitter (too slow) and instant snaps (teleport/flick)
             if (denom > 1e-5 && speed >= 0.8D && speed <= 32.0D) {
                 double curvature = num / denom;
 
-                // Restrict curvature to valid curved-motion domain (ignore collinear trajectories and erratic pivots)
                 if (curvature >= 0.02D && curvature <= 35.0D) {
                     samples.add(new KinematicPair(Math.log(curvature), Math.log(speed)));
                 }
             }
         }
 
-        // Evaluate statistical sample space once threshold is met or window expires
         if (samples.size() >= MIN_SAMPLE_SIZE) {
             evaluatePowerLawRegression();
             samples.clear();
         } else if (!inCombat && !samples.isEmpty()) {
-            // Player left combat before window filled; discard incomplete sequences
             samples.clear();
         }
 
-        // Update historical state
         lastVYaw = dYaw;
         lastVPitch = dPitch;
         lastYaw = currentYaw;
         lastPitch = currentPitch;
     }
 
-    /**
-     * Executes Ordinary Least Squares (OLS) regression over the collected sample space:
-     * ln(V) = ln(alpha) - beta * ln(kappa)
-     */
     private void evaluatePowerLawRegression() {
         int n = samples.size();
-        double sumX = 0.0D; // ln(kappa)
-        double sumY = 0.0D; // ln(V)
+        double sumX = 0.0D;
+        double sumY = 0.0D;
 
         for (KinematicPair pair : samples) {
             sumX += pair.lnCurvature;
@@ -156,35 +135,16 @@ public class HeuristicM extends Check {
             sxy += dx * dy;
         }
 
-        // Guard against zero-curvature variance (e.g., straight-line motion lacking bends)
         if (sxx < 0.35D || syy < 1e-4D) {
             decreaseBuffer(0.15D);
             return;
         }
 
-        // Slope m = Cov(X, Y) / Var(X). From ln(V) = ln(a) - beta * ln(K), m = -beta => beta = -m
         double slope = sxy / sxx;
         double beta = -slope;
 
-        // Coefficient of determination: R^2 = (Cov(X, Y)^2) / (Var(X) * Var(Y))
         double rSquared = (sxy * sxy) / (sxx * syy);
 
-        /*
-         * VIOLATION CLASSIFICATION:
-         *
-         * 1. Spline / Linear Path Generator (beta <= 0.05):
-         *    The speed does not decelerate as curvature tightens (violates neuromuscular mechanics).
-         *
-         * 2. Inverted Curve Dynamics (slope >= 0.08 => beta <= -0.08):
-         *    The crosshair moves FASTER as curvature tightens. Common artifact of Bézier smoothers
-         *    using uniform parametric time deltas.
-         *
-         * 3. Uncorrelated Motion Profiles (rSquared < 0.10):
-         *    Trajectory has high curvature dynamics but velocity changes occur independently of the path geometry.
-         *
-         * 4. Over-Engineered Polynomial Clamping (beta > 0.65 with high R^2):
-         *    Hyper-deceleration that exceeds physiological limits of physical arm mass.
-         */
         boolean invalidBeta = beta < 0.08D || beta > 0.65D;
         boolean invertedDynamics = slope > 0.05D;
         boolean decoupledSpline = rSquared < 0.12D;
@@ -198,14 +158,10 @@ public class HeuristicM extends Check {
                         beta, rSquared, slope, n, getBuffer()));
             }
         } else {
-            // Compliant with Two-Thirds Power Law
             decreaseBuffer(0.35D);
         }
     }
 
-    /**
-     * Normalizes an angular delta into the [-180, 180] degree domain.
-     */
     private float wrapDegrees(float angle) {
         angle %= 360.0F;
         if (angle >= 180.0F) angle -= 360.0F;
@@ -213,8 +169,18 @@ public class HeuristicM extends Check {
         return angle;
     }
 
-    /**
-    * Immutable container for regression coordinates.
-    **/
     private record KinematicPair(double lnCurvature, double lnSpeed) { }
+
+    @Override
+    public void resetForRespawn() {
+        super.resetForRespawn();
+        lastYaw = Float.NaN;
+        lastPitch = Float.NaN;
+        lastVYaw = 0.0f;
+        lastVPitch = 0.0f;
+        lastHitMs = 0L;
+        samples.clear();
+        aimHandler = null;
+        movementHandler = null;
+    }
 }

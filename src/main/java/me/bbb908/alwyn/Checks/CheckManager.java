@@ -43,7 +43,6 @@ public class CheckManager {
         CheckListBuilder checkListBuilder = new CheckListBuilder();
 
         checkListBuilder
-                // Heuristics
                 .addCheck(new HeuristicA())
                 .addCheck(new HeuristicB())
                 .addCheck(new HeuristicC())
@@ -79,10 +78,8 @@ public class CheckManager {
                 .addCheck(new HeuristicAH())
                 .addCheck(new HeuristicAI())
 
-                // Rotation
                 .addCheck(new AimCloud())
 
-                // Scaffold
                 .addCheck(new ScaffoldConstant())
                 .addCheck(new ScaffoldPitch())
                 .addCheck(new ScaffoldRots())
@@ -90,17 +87,43 @@ public class CheckManager {
                 .addCheck(new ScaffoldConsistency())
                 .addCheck(new ScaffoldCursor())
                 .addCheck(new ScaffoldKinematics())
+                .addCheck(new ScaffoldRepetition())
+                .addCheck(new ScaffoldFlick())
+                .addCheck(new ScaffoldOverlap())
+                .addCheck(new ScaffoldPattern())
+                .addCheck(new ScaffoldRightClick())
 
-                // Inventory
                 .addCheck(new InventoryDelay())
                 .addCheck(new InventoryDelay2())
                 .addCheck(new InventoryMove())
 
-                // Clicks
                 .addCheck(new ClicksA())
                 .addCheck(new ClicksB())
                 .addCheck(new ClicksC())
-                .addCheck(new ClicksD());
+                .addCheck(new ClicksD())
+                .addCheck(new ClicksE())
+                .addCheck(new ClicksF())
+                .addCheck(new ClicksG())
+                .addCheck(new ClicksH())
+                .addCheck(new ClicksI())
+                .addCheck(new ClicksJ())
+                .addCheck(new ClicksK())
+                .addCheck(new ClicksL())
+                .addCheck(new ClicksM())
+                .addCheck(new ClicksN())
+                .addCheck(new ClicksO())
+                .addCheck(new ClicksP())
+                .addCheck(new ClicksQ())
+                .addCheck(new ClicksR())
+                .addCheck(new ClicksS())
+                .addCheck(new ClicksT())
+                .addCheck(new ClicksU())
+                .addCheck(new ClicksV())
+                .addCheck(new ClicksW())
+                .addCheck(new ClicksX())
+                .addCheck(new ClicksY())
+                .addCheck(new ClicksZ())
+                .addCheck(new ClicksAA());
 
         return checkListBuilder.getChecks();
 
@@ -147,7 +170,7 @@ public class CheckManager {
                 }
 
             }
-        },(60*5)*20,(60*5)*20); //every 5m
+        },(60*5)*20,(60*5)*20);
     }
 
     public void reloadCheckSettings() {
@@ -160,6 +183,17 @@ public class CheckManager {
 
     public CheckSettingsManager getCheckSettingsManager() {
         return checkSettingsManager;
+    }
+
+    public void resetChecksForProfile(Profile profile) {
+        List<Check> checks = checkList.get(profile);
+        if (checks == null) {
+            return;
+        }
+
+        for (Check check : checks) {
+            check.resetForRespawn();
+        }
     }
 
     public void processPacket(PacketReceiveEvent event,Profile profile) {
@@ -177,8 +211,6 @@ public class CheckManager {
             }
         }
 
-        // Rotation checks also see attacks so they can track combat windows and
-        // apply mitigation. Position-and-rotation packets count as rotation.
         if (PacketCategoryUtil.isRotationPacket(event.getPacketType())
                 || PacketCategoryUtil.isAttackPacket(event)) {
             for (Check check : checks) {
@@ -186,7 +218,10 @@ public class CheckManager {
                     check.processPacket(event);
                 }
             }
-        } else if (PacketCategoryUtil.isBlockPlacePacket(event)) {
+        }
+
+        if (PacketCategoryUtil.isBlockPlacePacket(event)
+                || PacketCategoryUtil.isFlyingPacket(event.getPacketType())) {
             for (Check check : checks) {
                 if (check.enabled && check.checkType == CheckType.Scaffold) {
                     check.processPacket(event);

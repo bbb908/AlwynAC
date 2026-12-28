@@ -27,7 +27,6 @@ public class InventoryMove extends Check {
                 windowClickAt = System.currentTimeMillis();
             }
 
-            //debug("Window Click! DXZ: "+movementHandler.deltaXZ);
 
             if (movementHandler.deltaXZ > 0.1 && (System.currentTimeMillis() - windowClickAt) > 500) {
                 if (increaseBuffer(1) > 3) {
@@ -52,6 +51,13 @@ public class InventoryMove extends Check {
             decreaseBuffer(100);
         }
 
+    }
+
+    @Override
+    public void resetForRespawn() {
+        super.resetForRespawn();
+        windowClickAt = System.currentTimeMillis() - 1000;
+        setClick = false;
     }
 
 }

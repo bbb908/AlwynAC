@@ -12,15 +12,13 @@ public class HeuristicS extends Check {
         super("Aim", "S", CheckType.Heuristic, 6, CheckStatus.Experimental);
     }
 
-    // idle threshold: both deltas under this are considered "resting" aim
     private static final float SMALL = 0.8f;
-    // the flick magnitudes that count as a snap
     private static final float SNAP_YAW = 25f;
     private static final float SNAP_PITCH = 20f;
 
     int idleRun = 0;
-    int lastIdleRun = 0; // idle-run length that armed the current snap
-    int framesPending = 0; // snap fired, waiting for the follow-up attack (<=3 packets)
+    int lastIdleRun = 0;
+    int framesPending = 0;
 
     @Override
     public void processPacket(PacketReceiveEvent event) {
@@ -40,7 +38,6 @@ public class HeuristicS extends Check {
             idleRun = 0;
         }
 
-        // the snap's strike window expires once three packets have gone by
         if (framesPending > 0) framesPending--;
 
         if (!PacketCategoryUtil.isRotationPacket(event.getPacketType())) {
@@ -57,7 +54,7 @@ public class HeuristicS extends Check {
         if (snap) {
             if (idleRun >= 6) {
                 lastIdleRun = idleRun;
-                framesPending = 3; // attack must appear within the next 3 packets
+                framesPending = 3;
             }
             idleRun = 0;
         } else if (dYaw < SMALL && dPitch < SMALL) {
@@ -67,6 +64,14 @@ public class HeuristicS extends Check {
         }
 
         decreaseBuffer(0.005);
+    }
+
+    @Override
+    public void resetForRespawn() {
+        super.resetForRespawn();
+        idleRun = 0;
+        lastIdleRun = 0;
+        framesPending = 0;
     }
 
 }

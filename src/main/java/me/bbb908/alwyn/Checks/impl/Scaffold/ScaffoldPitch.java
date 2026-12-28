@@ -35,6 +35,7 @@ public class ScaffoldPitch extends Check {
             if (rotationHandler.currentPitch > 88) {
                 if (increaseBuffer(1)>=3) {
                     flag("");
+                    mitigateBlockPlacement(1000);
                 }
                 flag=true;
             }
@@ -42,6 +43,7 @@ public class ScaffoldPitch extends Check {
             if (rotationHandler.currentPitch < 45) {
                 if (increaseBuffer(1)>=3) {
                     flag("");
+                    mitigateBlockPlacement(1000);
                 }
                 flag=true;
             }

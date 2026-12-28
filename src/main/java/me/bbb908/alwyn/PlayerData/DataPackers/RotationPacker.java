@@ -97,6 +97,35 @@ public class RotationPacker {
 
     }
 
+    public void resetForRespawn(RotationData rotation) {
+
+        currentRotation = rotation;
+        lastRotation = rotation;
+
+        currentYaw = rotation.yaw;
+        currentPitch = rotation.pitch;
+        lastYaw = rotation.yaw;
+        lastPitch = rotation.pitch;
+
+        deltaYaw = -9e9f;
+        deltaPitch = -9e9f;
+        lastDeltaYaw = -9e9f;
+        lastDeltaPitch = -9e9f;
+
+        yawAccel = -9e9f;
+        pitchAccel = -9e9f;
+        accelYaw = 0.0f;
+        accelPitch = 0.0f;
+
+        signedDeltaYaw = 0.0f;
+        signedDeltaPitch = 0.0f;
+
+        totalAccel = -9e9f;
+        pitchDeltas.clear();
+        sens = 0;
+
+    }
+
     public static class RotationData {
 
         public float yaw;

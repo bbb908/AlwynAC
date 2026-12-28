@@ -6,7 +6,11 @@ import me.bbb908.alwyn.Alwyn;
 import me.bbb908.alwyn.Util.FlagUtil;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.entity.Player;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public abstract class Check {
     public String checkName;
@@ -54,13 +58,6 @@ public abstract class Check {
     }
 
     public void setback() {
-        /*profile.getMovementPacker().processTeleport(new Location(
-                profile.getMovementPacker().lastPosition.x,
-                profile.getMovementPacker().lastPosition.y,
-                profile.getMovementPacker().lastPosition.z,
-                profile.getMovementPacker().lastPosition.yaw,
-                profile.getMovementPacker().lastPosition.pitch
-                ));*/
         Bukkit.getScheduler().runTask(Alwyn.instance, new Runnable() {
             @Override
             public void run() {
@@ -96,42 +93,65 @@ public abstract class Check {
 
     }
 
+    public void mitigateAttack(double damageReductionPercent, long durationMillis) {
+        if (Alwyn.instance.mitigationManager != null && profile != null) {
+            Alwyn.instance.mitigationManager.mitigateAttack(
+                    profile, damageReductionPercent, durationMillis);
+        }
+    }
+
+    public void mitigateBlockPlacement(long durationMillis) {
+        if (Alwyn.instance.mitigationManager != null && profile != null) {
+            Alwyn.instance.mitigationManager.mitigateBlockPlacement(profile, durationMillis);
+        }
+    }
+
     private void runMaxFlagsCommand() {
         if (profile == null || profile.getPlayer() == null || !profile.getPlayer().isOnline()) {
             return;
         }
 
-        if (Alwyn.instance.checkManager == null) {
+        if (Alwyn.instance.checkManager == null || Alwyn.instance.punishmentManager == null) {
             return;
         }
 
         CheckSettingsManager settingsManager = Alwyn.instance.checkManager.getCheckSettingsManager();
-        String command = settingsManager.getMaxFlagsCommand();
-        if (command == null || command.isBlank()) {
+        List<String> commands = settingsManager.getMaxFlagsCommands();
+        if (commands.isEmpty()) {
             return;
         }
 
-        String playerName = profile.getPlayer().getName();
-        String formatted = command.trim();
-        if (formatted.startsWith("/")) {
-            formatted = formatted.substring(1);
+        Player player = profile.getPlayer();
+        String playerName = player.getName();
+        String reason = checkType.name() + " " + checkName + " " + checkClass;
+        List<String> formattedCommands = new ArrayList<>();
+        for (String command : commands) {
+            String formatted = command.trim();
+            if (formatted.startsWith("/")) {
+                formatted = formatted.substring(1);
+            }
+
+            formatted = formatted
+                    .replace("%player%", playerName)
+                    .replace("%uuid%", player.getUniqueId().toString())
+                    .replace("%check%", checkName + " " + checkClass)
+                    .replace("%class%", getClass().getSimpleName())
+                    .replace("%type%", checkType.name())
+                    .replace("%flags%", Integer.toString(maxFlags))
+                    .replace("%reason%", reason);
+
+            if (!formatted.isBlank()) {
+                formattedCommands.add(formatted);
+            }
         }
 
-        formatted = formatted
-                .replace("%player%", playerName)
-                .replace("%uuid%", profile.getPlayer().getUniqueId().toString())
-                .replace("%check%", checkName + " " + checkClass)
-                .replace("%class%", getClass().getSimpleName())
-                .replace("%type%", checkType.name())
-                .replace("%flags%", Integer.toString(maxFlags));
+        if (formattedCommands.isEmpty()) {
+            return;
+        }
 
-        String finalCommand = formatted;
-        Alwyn.instance.getLogger().info("[Alwyn] Max flags reached by " + playerName
-                + " on " + checkType.name() + " " + checkName + " " + checkClass
-                + "; running: " + finalCommand);
-
+        java.util.UUID uuid = player.getUniqueId();
         Bukkit.getScheduler().runTask(Alwyn.instance,
-                () -> Bukkit.dispatchCommand(Bukkit.getConsoleSender(), finalCommand));
+                () -> Alwyn.instance.punishmentManager.punish(uuid, playerName, reason, formattedCommands));
     }
 
     public void debug(String msg) {
@@ -146,6 +166,10 @@ public abstract class Check {
 
     public void resetBuffer() {
         buffer = 0;
+    }
+
+    public void resetForRespawn() {
+        resetBuffer();
     }
 
     public abstract void processPacket(PacketReceiveEvent event);

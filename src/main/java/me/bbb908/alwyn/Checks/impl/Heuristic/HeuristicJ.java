@@ -82,11 +82,6 @@ public class HeuristicJ extends Check {
                 continue;
             }
 
-            /*
-             * Vector 1: Biomechanical Arc Absence (Zero Pitch during High Yaw)
-             * Moving the mouse horizontally across a desk naturally creates micro-pitch changes.
-             * A deltaPitch of 0.0000 during a rapid turn (> 6.5 degrees) is physically unnatural.
-             */
             if (current.deltaYaw > 6.5f && current.deltaPitch < 0.0001f) {
                 zeroPitchHighYawTicks++;
                 currentConsecutiveZeroPitch++;
@@ -95,10 +90,6 @@ public class HeuristicJ extends Check {
                 currentConsecutiveZeroPitch = 0;
             }
 
-            /*
-             * Vector 2: Orthogonal Axis Stepping (Decoupled Calculation)
-             * Checks if the client rotates ONLY Yaw on tick t, and ONLY Pitch on tick t+1.
-             */
             if (i > 0) {
                 AxisFrame prev = window.get(i - 1);
 
@@ -120,6 +111,7 @@ public class HeuristicJ extends Check {
                 flag("Unnatural Flat Axis | consecutive=" + maxConsecutiveZeroPitch 
                         + " total=" + zeroPitchHighYawTicks 
                         + " buf=" + String.format("%.1f", getBuffer()));
+                mitigateAttack(0.9,2000);
             }
         }
         else if (orthogonalSteps >= 2) {
@@ -127,10 +119,20 @@ public class HeuristicJ extends Check {
             if (getBuffer() > 3.5) {
                 flag("Orthogonal Stepping | steps=" + orthogonalSteps 
                         + " buf=" + String.format("%.1f", getBuffer()));
+                mitigateAttack(0.9,2000);
             }
         }
         else {
             decreaseBuffer(0.35);
         }
+    }
+
+    @Override
+    public void resetForRespawn() {
+        super.resetForRespawn();
+        frames.clear();
+        lastHitMillis = 0;
+        aimHandler = null;
+        movementHandler = null;
     }
 }

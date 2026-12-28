@@ -13,8 +13,8 @@ public class HeuristicT extends Check {
         super("Aim", "T", CheckType.Heuristic,6, CheckStatus.Experimental);
     }
 
-    private static final double ABS_TOL = 0.035;   // absolute cap for small steps
-    private static final double REL_TOL = 0.01;    // 1% relative tolerance for big steps
+    private static final double ABS_TOL = 0.035;
+    private static final double REL_TOL = 0.01;
     private static final double MIN_STEP_YAW = 4.0;
     private static final double MIN_STEP_PITCH = 3.0;
     private static final int WINDOW = 10;
@@ -64,7 +64,6 @@ public class HeuristicT extends Check {
         double max = steps.getPeak();
         if (max < minStep) return false;
 
-        // consensus value: the median step keeps one outlier from anchoring the set
         java.util.List<Double> sorted = new java.util.ArrayList<>(vals);
         java.util.Collections.sort(sorted);
         double median = sorted.get(sorted.size() / 2);
@@ -77,6 +76,13 @@ public class HeuristicT extends Check {
         }
 
         return agree >= CONSENSUS;
+    }
+
+    @Override
+    public void resetForRespawn() {
+        super.resetForRespawn();
+        yawSteps.clear();
+        pitchSteps.clear();
     }
 
 }

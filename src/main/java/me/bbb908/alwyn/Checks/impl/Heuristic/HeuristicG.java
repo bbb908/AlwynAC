@@ -11,7 +11,6 @@ public class HeuristicG extends Check {
         super("Aim", "G", CheckType.Heuristic, 3, CheckStatus.Active);
     }
 
-    // Track previous deltas to calculate GCD
     private int lastSens = 0;
 
     @Override
@@ -29,5 +28,11 @@ public class HeuristicG extends Check {
 
         lastSens = getProfile().getRotationPacker().sens;
 
+    }
+
+    @Override
+    public void resetForRespawn() {
+        super.resetForRespawn();
+        lastSens = 0;
     }
 }

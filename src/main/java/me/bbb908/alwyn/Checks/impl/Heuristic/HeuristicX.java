@@ -68,10 +68,6 @@ public class HeuristicX extends Check {
         if (!extended) decreaseBuffer(0.25);
     }
 
-    /**
-     * Monotone chain maintenance: count strictly growing consecutive deltas
-     * bounded by RATIO_CAP, once every member clears MIN_STEP.
-     */
     private int advance(int run, float cur, double prev) {
         if (cur < MIN_STEP) return 0;
         if (prev < 0) return 1;
@@ -79,6 +75,17 @@ public class HeuristicX extends Check {
         if (cur > prev && cur / prev <= RATIO_CAP) return run + 1;
 
         return 1;
+    }
+
+    @Override
+    public void resetForRespawn() {
+        super.resetForRespawn();
+        yawRun = 0;
+        pitchRun = 0;
+        yawPrev = -1;
+        pitchPrev = -1;
+        yawStruck = false;
+        pitchStruck = false;
     }
 
 }

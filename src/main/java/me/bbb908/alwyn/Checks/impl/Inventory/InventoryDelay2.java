@@ -39,4 +39,11 @@ public class InventoryDelay2 extends Check {
         lts = currentNano;
 
     }
+
+    @Override
+    public void resetForRespawn() {
+        super.resetForRespawn();
+        lts = 0L;
+        diffs.clear();
+    }
 }

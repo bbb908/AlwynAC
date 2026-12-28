@@ -9,26 +9,6 @@ import me.bbb908.alwyn.Util.CheckCategories.PacketCategoryUtil;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * HeuristicAF - Replayed attack-window profile.
- *
- * Scripted aim and recorded aim paths do not have to repeat their exact
- * packet values to be recognisable: the shape of the rotation curve (slow
- * start, fast middle, slow finish) repeats between attack windows even when
- * the script scales it up or down or adds small timing noise. Z catches
- * row-for-row replays; this check catches the scaled/jittered copy that Z
- * misses because the magnitudes no longer line up.
- *
- * At each attack the current rotation window is compared with the previous
- * one using Pearson correlation per axis. Windows must be similar in length
- * and carry real motion on both axes. Both axes must correlate at 0.80 or
- * more, because a vector aim solution drives yaw and pitch from the same
- * progress curve.
- *
- * Legit margin: across 133 comparable window pairs in condensed-legit.csv the
- * highest yaw correlation is 0.837 and the highest pitch correlation is 0.576,
- * but no pair reaches 0.60 on both axes at once. Two correlated windows flag.
- */
 public class HeuristicAE extends Check {
 
     private static final boolean DEBUG = false;
@@ -91,11 +71,6 @@ public class HeuristicAE extends Check {
         if (previousWindow.size() < MIN_WINDOW) previousWindow = new ArrayList<>();
     }
 
-    /**
-     * Returns the weaker of the two axis correlations, so a window only scores
-     * when yaw and pitch both repeat their shape. Zero when either window is
-     * too short, mis-sized, too still, or has no variance to correlate.
-     */
     private double grade(List<double[]> previous, List<double[]> current) {
 
         if (previous == null || current == null) return 0;
@@ -157,6 +132,13 @@ public class HeuristicAE extends Check {
         if (firstVariance <= 1e-12 || secondVariance <= 1e-12) return 0;
 
         return covariance / Math.sqrt(firstVariance * secondVariance);
+    }
+
+    @Override
+    public void resetForRespawn() {
+        super.resetForRespawn();
+        previousWindow.clear();
+        currentWindow.clear();
     }
 
 }

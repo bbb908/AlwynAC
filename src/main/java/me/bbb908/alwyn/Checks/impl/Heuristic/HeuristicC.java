@@ -44,7 +44,6 @@ public class HeuristicC extends Check {
                 double yawChangeAvg = 0;
                 double pitchChangeAvg = 0;
 
-                // Get avg YAW
 
                 for (double change : yawChanges) {
                     yawChangeAvg+=change;
@@ -52,7 +51,6 @@ public class HeuristicC extends Check {
 
                 yawChangeAvg /= yawChanges.size();
 
-                // Get avg Pitch
 
                 for (double change : pitchChanges) {
                     pitchChangeAvg+=change;
@@ -60,7 +58,6 @@ public class HeuristicC extends Check {
 
                 pitchChangeAvg /= pitchChanges.size();
 
-                //debug("YC: "+yawChangeAvg+" PC: "+pitchChangeAvg);
 
                 if (yawChangeAvg > 35 || pitchChangeAvg > 35) {
                     flag("YCA: "+yawChangeAvg+" PCA: "+pitchChangeAvg+" MAX: 35");
@@ -70,7 +67,6 @@ public class HeuristicC extends Check {
                 }
 
                 if (yawChanges.size() >= 10) {
-                    //debug("RESET");
                     yawChanges.clear();
                     pitchChanges.clear();
                 }
@@ -82,6 +78,13 @@ public class HeuristicC extends Check {
 
         }
 
+    }
+
+    @Override
+    public void resetForRespawn() {
+        super.resetForRespawn();
+        yawChanges.clear();
+        pitchChanges.clear();
     }
 
 }

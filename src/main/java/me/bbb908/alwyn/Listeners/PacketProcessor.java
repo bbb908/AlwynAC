@@ -18,12 +18,24 @@ public class PacketProcessor implements PacketListener {
             profile.processClientPacket(event);
         }
 
-        Alwyn.instance.checkManager.processPacket(event, Alwyn.instance.getProfileFromPlayer(event.getPlayer()));
+        if (Alwyn.instance.datasetManager != null) {
+            Alwyn.instance.datasetManager.processPacket(event, profile);
+        }
+
+        Alwyn.instance.checkManager.processPacket(event, profile);
+
+        if (Alwyn.instance.mitigationManager != null) {
+            Alwyn.instance.mitigationManager.processClientPacket(event, profile);
+        }
 
     }
 
     @Override
     public void onPacketSend(@NotNull PacketSendEvent event) {
+
+        if (Alwyn.instance.mitigationManager != null) {
+            Alwyn.instance.mitigationManager.processServerPacket(event);
+        }
 
         for (Profile profile : Alwyn.instance.getProfilesList()) {
             profile.processServerPacket(event);

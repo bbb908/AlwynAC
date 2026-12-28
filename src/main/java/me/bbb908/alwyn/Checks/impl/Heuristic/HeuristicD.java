@@ -57,4 +57,10 @@ public class HeuristicD extends Check {
 
     }
 
+    @Override
+    public void resetForRespawn() {
+        super.resetForRespawn();
+        diffs.clear();
+    }
+
 }

@@ -92,4 +92,13 @@ public class HeuristicAA extends Check {
         return current >= MIN_STEP ? 1 : 0;
     }
 
+    @Override
+    public void resetForRespawn() {
+        super.resetForRespawn();
+        yawRun = 0;
+        pitchRun = 0;
+        yawArmed = false;
+        pitchArmed = false;
+    }
+
 }

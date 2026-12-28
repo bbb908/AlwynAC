@@ -20,26 +20,21 @@ public class HeuristicO extends Check {
         super("Aim", "O", CheckType.Heuristic, 10, CheckStatus.Mitigation);
     }
 
-    // Kinematic tracking
     private float lastYaw = Float.NaN;
     private float lastPitch = Float.NaN;
     private float lastDeltaPitch = 0.0F;
 
-    // Derived Hardware GCD (Base Mickey Unit in Degrees)
     private double currentGcd = 0.0D;
     private final List<Long> gcdExpansionBuffer = new ArrayList<>();
     private static final int GCD_SAMPLE_TARGET = 15;
 
-    // 2^24 Expansion Multiplier (Matches IEEE 754 Single-Precision Mantissa)
     private static final double EXPANSION_MULT = 16777216.0D;
 
-    // Window batching
     private int totalSamples = 0;
     private int latticeViolations = 0;
     private double cumulativeResidueSq = 0.0D;
     private static final int BATCH_WINDOW = 25;
 
-    // Diophantine residue tolerance (accounts for network serialization float truncation)
     private static final double RESIDUE_THRESHOLD = 0.035D;
 
     private RotationPacker aimHandler = null;
@@ -86,17 +81,12 @@ public class HeuristicO extends Check {
         float dYaw = wrapDegrees(yaw - lastYaw);
         float dPitch = pitch - lastPitch;
 
-        // Ignore pitch border collisions where Minecraft hard-clamps to [-90, 90]
         boolean pitchClamped = Math.abs(pitch) >= 89.5F || Math.abs(lastPitch) >= 89.5F;
 
-        // 1. Dynamic GCD Extraction via Pitch Euclidean Reduction
-        // Pitch is impervious to coordinate wrap jumps, making it the ideal axis for GCD tracking.
         if (!pitchClamped && Math.abs(dPitch) > 0.005F && Math.abs(dPitch) < 20.0F) {
             updateDerivedGCD(Math.abs(dPitch));
         }
 
-        // 2. Integer Lattice Verification
-        // Only evaluate if a statistically valid GCD has been calibrated and movement is substantial
         boolean hasValidGcd = currentGcd >= 0.0008D && currentGcd <= 1.5D;
         boolean significantMove = (Math.abs(dYaw) > 0.1F || Math.abs(dPitch) > 0.1F) && (Math.abs(dYaw) < 45.0F);
 
@@ -109,14 +99,10 @@ public class HeuristicO extends Check {
         lastPitch = pitch;
     }
 
-    /**
-     * Measures the Diophantine distance of (dYaw, dPitch) from the discrete grid Z * GCD.
-     */
     private void evaluateLatticePoint(float dYaw, float dPitch) {
         double mickeysYaw = Math.abs(dYaw) / currentGcd;
         double mickeysPitch = Math.abs(dPitch) / currentGcd;
 
-        // Calculate fractional distance to nearest integer Mickey
         double residueYaw = Math.abs(mickeysYaw - Math.round(mickeysYaw));
         double residuePitch = Math.abs(mickeysPitch - Math.round(mickeysPitch));
 
@@ -130,37 +116,24 @@ public class HeuristicO extends Check {
             latticeViolations++;
         }
 
-        // Evaluate batch once window size is reached
         if (totalSamples >= BATCH_WINDOW) {
             double violationRatio = (double) latticeViolations / totalSamples;
             double meanResidueSq = cumulativeResidueSq / (totalSamples * 2.0D);
 
-            /*
-             * VIOLATION THRESHOLDS:
-             * On a vanilla client, floating-point residue is centered at 0.000 (meanResidueSq < 0.002).
-             * A floating-point smoother distributes residues uniformly across [0, 0.5], yielding:
-             *   - Violation Ratio > 70% of frames off the lattice
-             *   - Mean Squared Residue > 0.035
-             */
             if (violationRatio > 0.65D && meanResidueSq > 0.03D) {
                 increaseBuffer(1.0D);
 
                 if (getBuffer() > 6.0D) decreaseBuffer(1);
             } else {
-                // Compliant: Rotations lie on integer lattice
                 decreaseBuffer(0.2D);
             }
 
-            // Reset batch
             totalSamples = 0;
             latticeViolations = 0;
             cumulativeResidueSq = 0.0D;
         }
     }
 
-    /**
-     * Computes the GCD using Euclidean reduction on expanded fixed-point integers.
-     */
     private void updateDerivedGCD(float deltaPitch) {
         if (Math.abs(deltaPitch - lastDeltaPitch) < 1e-5) return;
 
@@ -178,13 +151,10 @@ public class HeuristicO extends Check {
 
             double candidateGcd = (double) rollingGcd / EXPANSION_MULT;
 
-            // Minecraft Sensitivity GCD boundary assertions
             if (candidateGcd >= 0.0008D && candidateGcd <= 1.5D) {
-                // Smooth and stabilize against micro-jitter
                 if (currentGcd == 0.0D || Math.abs(currentGcd - candidateGcd) < 0.001D) {
                     currentGcd = candidateGcd;
                 } else if (candidateGcd < currentGcd && (currentGcd % candidateGcd < 0.001D)) {
-                    // Refined downward to a smaller common divisor
                     currentGcd = candidateGcd;
                 }
             }
@@ -207,5 +177,20 @@ public class HeuristicO extends Check {
         if (angle >= 180.0F) angle -= 360.0F;
         if (angle < -180.0F) angle += 360.0F;
         return angle;
+    }
+
+    @Override
+    public void resetForRespawn() {
+        super.resetForRespawn();
+        lastYaw = Float.NaN;
+        lastPitch = Float.NaN;
+        lastDeltaPitch = 0.0f;
+        currentGcd = 0.0d;
+        gcdExpansionBuffer.clear();
+        totalSamples = 0;
+        latticeViolations = 0;
+        cumulativeResidueSq = 0.0d;
+        aimHandler = null;
+        movementHandler = null;
     }
 }

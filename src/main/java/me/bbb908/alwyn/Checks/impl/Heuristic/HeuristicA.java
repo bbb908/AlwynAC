@@ -32,7 +32,7 @@ public class HeuristicA extends Check {
             rotationPacketTicks = 20;
 
             if (persistedHighMiti > 0) {
-                event.setCancelled(true);
+                mitigateAttack(0.25,1000);
             }
 
         }
@@ -90,6 +90,16 @@ public class HeuristicA extends Check {
         if (packet.getFace() == BlockFace.UP || packet.getFace() == BlockFace.DOWN) return false;
 
         return !blockUnder.isSolid();
+    }
+
+    @Override
+    public void resetForRespawn() {
+        super.resetForRespawn();
+        pitchAccel.clear();
+        yawAccel.clear();
+        rotationPacketTicks = 0;
+        persistedHigh = 0;
+        persistedHighMiti = 0;
     }
 
 }

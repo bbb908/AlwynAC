@@ -146,11 +146,15 @@ public final class AimCloudClient {
      * The state is reset by a successful API response or by {@link #reload}.
      */
     public void notifyFailure(String reason) {
-        if (closed || !settings.warnOpsOnFailure()) {
+        if (closed) {
             return;
         }
 
         String cleanedReason = cleanReason(reason);
+
+        if (!settings.warnOpsOnFailure()) {
+            return;
+        }
 
         if (outageActive) {
             lastFailureReason = cleanedReason;

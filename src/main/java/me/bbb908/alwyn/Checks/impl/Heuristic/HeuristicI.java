@@ -18,7 +18,6 @@ public class HeuristicI extends Check {
         super("Aim", "I", CheckType.Heuristic, 10, CheckStatus.Active);
     }
 
-    // Kinematic Snapshot to store multi-order derivatives per sample
     private static class KinematicFrame {
         final float deltaYaw;
         final float deltaPitch;
@@ -41,7 +40,6 @@ public class HeuristicI extends Check {
     private RotationPacker aimHandler = null;
     private MovementPacker movementHandler = null;
 
-    // Derivative tracking
     private float lastAccelYaw = 0.0f;
 
     @Override
@@ -100,20 +98,10 @@ public class HeuristicI extends Check {
             KinematicFrame curr = window.get(i);
             KinematicFrame prev = window.get(i - 1);
 
-            /*
-             * Vector 1: Snap & Dead Stop (Instant Deceleration)
-             * Player snaps with high angular velocity (> 15 deg/tick) and abruptly comes
-             * to an immediate halt (< 0.2 deg/tick) with zero deceleration cushion.
-             */
             if (prev.deltaYaw > 10.0f && curr.deltaYaw < 0.25f) {
                 snapStops++;
             }
 
-            /*
-             * Vector 2: Constant Velocity (Zero Jerk / Linear Smoothing)
-             * Hand friction and mouse sensor polling rate naturally create slight acceleration
-             * variance. Machines often output identical delta increments.
-             */
             float accelDiff = Math.abs(curr.accelYaw);
             if (curr.deltaYaw > 1.5f && accelDiff < 0.001f) {
                 linearVelocityStreak++;
@@ -127,16 +115,28 @@ public class HeuristicI extends Check {
             increaseBuffer(2.5);
             if (getBuffer() > 4.0) {
                 flag("Snap-and-Stop detected | snaps=" + snapStops + " buf=" + String.format("%.1f", getBuffer()));
+                mitigateAttack(0.6,2000);
             }
         }
         else if (maxLinearStreak >= 2) {
             increaseBuffer(1.75);
             if (getBuffer() > 3.5) {
                 flag("Linear Interpolation | streak=" + maxLinearStreak + " buf=" + String.format("%.1f", getBuffer()));
+                mitigateAttack(0.9,2000);
             }
         }
         else {
             decreaseBuffer(0.25);
         }
+    }
+
+    @Override
+    public void resetForRespawn() {
+        super.resetForRespawn();
+        sampleWindow.clear();
+        lastHitMillis = 0;
+        aimHandler = null;
+        movementHandler = null;
+        lastAccelYaw = 0.0f;
     }
 }

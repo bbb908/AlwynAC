@@ -15,12 +15,11 @@ aim-cloud:
   combat-window-ms: 4000
   # A pause longer than this starts a new rotation sequence.
   sequence-gap-ms: 1000
-  # standard      = previous deltaPitch - current deltaPitch
-  # dataset-legacy = previous deltaPitch - previous deltaYaw (matches legit.csv)
+  # Don't bother changing this
   accel-pitch-mode: standard
   # false = log "would flag" warnings only; true = call Check.flag.
   punish: true
-  # Only used when punish is true. Cancels attacks for one second after a flag.
+  # Only used when punish is true. Negates attack damage and horizontal knockback for one second after a flag.
   mitigate: true
   # Log every API verdict to the console.
   debug: true

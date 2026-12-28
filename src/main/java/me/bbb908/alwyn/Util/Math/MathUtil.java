@@ -1,6 +1,7 @@
 package me.bbb908.alwyn.Util.Math;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 
@@ -141,5 +142,35 @@ public class MathUtil {
         if (highest == null) return 0.0;
 
         return highest;
+    }
+
+    public static boolean isNearlySame(double d1, double d2, double number) {
+        return Math.abs(d1 - d2) < number;
+    }
+
+    public static double getAverage(Collection<? extends Number> values) {
+        double average = 0.0;
+
+        for (Number number : values) {
+            average += number.doubleValue();
+        }
+
+        return average / values.size();
+    }
+
+    public static double getStandardDeviation(Collection<? extends Number> values) {
+        if (values.isEmpty()) {
+            return 0.0;
+        }
+
+        double mean = getAverage(values);
+        double variance = 0.0;
+
+        for (Number number : values) {
+            double diff = number.doubleValue() - mean;
+            variance += diff * diff;
+        }
+
+        return Math.sqrt(variance / values.size());
     }
 }

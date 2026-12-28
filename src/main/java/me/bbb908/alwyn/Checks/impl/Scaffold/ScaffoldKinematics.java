@@ -143,13 +143,13 @@ public class ScaffoldKinematics extends Check {
                 if (increaseBuffer(1.0) >= 3.0) {
                     flag(String.format("Algorithmic Yaw Curve (dist=%.1f, stdJerk=%.4f)", 
                             totalDistanceYaw, stdJerkYaw));
-                    setback();
+                    mitigateBlockPlacement(2000);
                 }
             } else if (totalDistancePitch > 30.0 && stdJerkPitch < 0.05) {
                 if (increaseBuffer(1.0) >= 3.0) {
                     flag(String.format("Algorithmic Pitch Curve (dist=%.1f, stdJerk=%.4f)", 
                             totalDistancePitch, stdJerkPitch));
-                    setback();
+                    mitigateBlockPlacement(2000);
                 }
             } else {
                 decreaseBuffer(0.15);
@@ -182,6 +182,19 @@ public class ScaffoldKinematics extends Check {
     @FunctionalInterface
     private interface ToDoubleFunction<T> {
         double applyAsDouble(T val);
+    }
+
+    @Override
+    public void resetForRespawn() {
+        super.resetForRespawn();
+        lastDeltaYaw = 0.0f;
+        lastAccelYaw = 0.0f;
+        lastDeltaPitch = 0.0f;
+        lastAccelPitch = 0.0f;
+        linearStreak = 0;
+        lastPlacementTimestamp = 0L;
+        placedThisTick = false;
+        jerkWindow.clear();
     }
 
     private record KinematicSample(float deltaYaw, float deltaPitch, float jerkYaw, float jerkPitch) {}
