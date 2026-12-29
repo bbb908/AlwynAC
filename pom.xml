@@ -5,8 +5,8 @@
     <modelVersion>4.0.0</modelVersion>
 
     <groupId>me.bbb908</groupId>
-    <artifactId>alwyn</artifactId>
-    <version>1</version>
+    <artifactId>AlwynAC</artifactId>
+    <version>B4</version>
     <packaging>jar</packaging>
 
     <name>Alwyn</name>
@@ -19,7 +19,7 @@
 
     <licenses>
         <license>
-            <name>The Apache Software License, Version 2.0</name>
+            <name>GLP-3.0-ONLY</name>
             <distribution>repo</distribution>
         </license>
     </licenses>
