@@ -26,7 +26,12 @@ are very low at 0.001 or something astronomically small, and cheating values wil
 This check is also constantly updated on my backend so to run the latest cloud check you don't even need to restart it will just be running as soon as I push it to production, because of how quick
 people receive updates it will make it very hard for cheat developers to compensate and you will end up with massive ban waves with a big enough server.
 
+With all that said, you can get them here https://gamebridgebot.xyz it even comes with a 3-day free trial for a small server to try it out.
+
 # How confident should I be in the bans?
 All checks not marked as experimental or mitigation have shown themselves to be stable, and if someone is banned for it, you should expect it to be a correct ban. If any problems do pop up and you can reproduce a false positive,
 immediately create an issue on this github! We also have built in punishment waves so your setup punishment command doesn't have to run instantly, you can schedule it to ban every cheater in a wave of 20 minutes or something, this confuses
 cheat developers and cheaters alike and has been common practice for anticheats for decades at this point (not just minecraft anticheats).
+
+# Support for geyser
+In the coming updates we will make geyser player's exempt for the time being however we do plan to attempt to make a ML aim check for them and perhaps keep open a few aim checks for them too (like J which just checks if you're only rotating on one axis which surely would be a heuristic for both java and bedrock) for scaffold checks on bedrock it's practically pointless anyone who watched a 1 minute video can bridge at the speed of telly bridging so you as a server owner have practically just allowed that and so will we.
