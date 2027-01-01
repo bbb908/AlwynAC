@@ -15,12 +15,14 @@ import me.bbb908.alwyn.Managers.MitigationManager;
 import me.bbb908.alwyn.Managers.PunishmentManager;
 import me.bbb908.alwyn.Managers.StatsManager;
 import me.bbb908.alwyn.PlayerData.Profile;
+import me.bbb908.alwyn.Util.ConfigDefaults;
 import me.bbb908.alwyn.Util.Metrics;
 import org.bukkit.Bukkit;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import java.io.File;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -31,6 +33,7 @@ public final class Alwyn extends JavaPlugin {
 
     HashMap<Player, Profile> playerProfileHashMap = new HashMap<>();
 
+    public Callable<String> isUsingAPI;
     public static Alwyn instance;
     public CheckManager checkManager;
     public AimCloudClient aimCloudClient;
@@ -54,6 +57,8 @@ public final class Alwyn extends JavaPlugin {
         instance = this;
         enabledAt = System.currentTimeMillis();
         saveDefaultConfig();
+        ConfigDefaults.apply(this, "config.yml", new File(getDataFolder(), "config.yml"));
+        reloadConfig();
         if (!getDataFolder().exists() && !getDataFolder().mkdirs()) {
             getLogger().warning("[Alwyn] Could not create the plugin data folder.");
         }
@@ -103,10 +108,10 @@ public final class Alwyn extends JavaPlugin {
         int pluginId = 36064;
         Metrics metrics = new Metrics(this, pluginId);
 
-        Callable<String> isUsingAPI = new Callable<String>() {
+        isUsingAPI = new Callable<String>() {
             @Override
             public String call() {
-                return aimCloudClient.getSettings().hasApiKey() ? "Not using cloud" : "Using cloud";
+                return aimCloudClient.getSettings().hasApiKey() ? "Using cloud" : "Not using cloud";
             }
         };
 
@@ -157,6 +162,7 @@ public final class Alwyn extends JavaPlugin {
 
     public boolean reloadConfigs() {
         try {
+            ConfigDefaults.apply(this, "config.yml", new File(getDataFolder(), "config.yml"));
             reloadConfig();
 
             if (aimCloudClient != null) {

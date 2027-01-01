@@ -13,7 +13,7 @@ import org.bukkit.block.Block;
 public class HeuristicB extends Check {
 
     public HeuristicB() {
-        super("Aim", "B", CheckType.Heuristic,10, CheckStatus.Active);
+        super("Aim", "B", CheckType.Heuristic,10, CheckStatus.Experimental);
     }
 
     float lastAccel = -9e9f;

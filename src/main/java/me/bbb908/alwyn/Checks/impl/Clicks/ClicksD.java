@@ -16,7 +16,7 @@ import java.util.List;
 public class ClicksD extends Check {
 
     public ClicksD() {
-        super("Clicks", "D", CheckType.Clicks, 5, CheckStatus.Active);
+        super("Clicks", "D", CheckType.Clicks, 5, CheckStatus.Experimental);
     }
 
     private final List<Double> cps = new ArrayList<>();

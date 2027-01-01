@@ -23,3 +23,24 @@ aim-cloud:
   mitigate: true
   # Log every API verdict to the console.
   debug: true
+
+# Local flash model (bundled in the jar, no API key or network required).
+# Uses 10-rotation windows and is tuned to prefer missing a cheater over
+# flagging a legitimate player (legit windows are weighted 3x in training).
+aim-flash:
+  # Model probability (0.0 - 1.0) at or above which a window counts as high.
+  threshold: 0.99
+  # Consecutive high-probability windows required before flagging.
+  min-consecutive: 2
+  # Rotations within this long after an attack are checked.
+  combat-window-ms: 4000
+  # A pause longer than this starts a new rotation sequence.
+  sequence-gap-ms: 1000
+  # Must match the training data definition. Keep as standard.
+  accel-pitch-mode: standard
+  # false = log "would flag" warnings only; true = call Check.flag.
+  punish: true
+  # Negates attack damage and knockback briefly after a flag.
+  mitigate: true
+  # Log verdicts to the console.
+  debug: true

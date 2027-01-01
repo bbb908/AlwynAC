@@ -28,7 +28,7 @@ public class ClicksF extends ClickPatternCheck {
     private long started = System.currentTimeMillis();
 
     public ClicksF() {
-        super("F", 2, CheckStatus.Active);
+        super("F", 2, CheckStatus.Experimental);
     }
 
     @Override

@@ -20,7 +20,7 @@ public class ClicksG extends ClickPatternCheck {
     private long started = System.currentTimeMillis();
 
     public ClicksG() {
-        super("G", 2, CheckStatus.Active);
+        super("G", 2, CheckStatus.Experimental);
     }
 
     @Override

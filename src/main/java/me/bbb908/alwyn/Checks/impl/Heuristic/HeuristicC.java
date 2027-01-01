@@ -18,7 +18,7 @@ public class HeuristicC extends Check {
                 "C",
                 CheckType.Heuristic,
                 3,
-                CheckStatus.Active
+                CheckStatus.Experimental
                 );
     }
 

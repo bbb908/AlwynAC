@@ -47,7 +47,12 @@ public class AimCloud extends Check {
     private volatile long lastAttackAt;
 
     public AimCloud() {
-        super("Cloud", "ML", CheckType.Rotation, 5, CheckStatus.Active);
+        super("Cloud", "ML", CheckType.Rotation, 5, CheckStatus.Experimental);
+    }
+
+    @Override
+    public boolean isBedrockExempt() {
+        return true;
     }
 
     @Override

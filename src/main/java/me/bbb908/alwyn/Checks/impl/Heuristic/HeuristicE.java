@@ -1,7 +1,9 @@
 package me.bbb908.alwyn.Checks.impl.Heuristic;
 
+import com.github.retrooper.packetevents.PacketEvents;
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
+import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientInteractEntity;
 import me.bbb908.alwyn.Checks.Check;
 import me.bbb908.alwyn.Checks.CheckStatus;
@@ -13,7 +15,7 @@ import me.bbb908.alwyn.Util.Math.Collection;
 public class HeuristicE extends Check {
     public HeuristicE() {
         super("Aim","E",
-                CheckType.Heuristic, 3, CheckStatus.Active);
+                CheckType.Heuristic, 3, CheckStatus.Experimental);
     }
 
     Collection rots = new Collection(500,true);
@@ -49,7 +51,13 @@ public class HeuristicE extends Check {
 
                 double weightedValue = (rPitch/avgPitch)/((double) aimHandler.sens/35);
 
-                if (weightedValue >= 8.5 && movementHandler.deltaXZ > 0.1) {
+                double maxWeighted = 8.5;
+
+                if (PacketEvents.getAPI().getPlayerManager().getClientVersion(getProfile().getPlayer()).isNewerThanOrEquals(ClientVersion.V_26_1)) {
+                    maxWeighted = 10; // Idk why but this check falses way more on newer versions
+                }
+
+                if (weightedValue >= maxWeighted && movementHandler.deltaXZ > 0.1) {
                     flag("Bad weighted range. WV: "+weightedValue);
                 }
 

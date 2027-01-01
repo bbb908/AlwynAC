@@ -9,7 +9,7 @@ import me.bbb908.alwyn.PlayerData.DataPackers.MovementPacker;
 
 public class InventoryMove extends Check {
     public InventoryMove() {
-        super("Inventory","Move", CheckType.MInventory,10, CheckStatus.Mitigation);
+        super("Inventory","Move", CheckType.MInventory,10, CheckStatus.Experimental);
     }
 
     long windowClickAt = System.currentTimeMillis() -1000;

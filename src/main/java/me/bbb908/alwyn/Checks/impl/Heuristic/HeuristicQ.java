@@ -18,7 +18,7 @@ public class HeuristicQ extends Check {
     private static final double FLAG_BUFFER = 4.0;
 
     public HeuristicQ() {
-        super("Aim", "Q", CheckType.Heuristic, 5, CheckStatus.Mitigation);
+        super("Aim", "Q", CheckType.Heuristic, 5, CheckStatus.Experimental);
     }
 
     private final Window yaw = new Window(WINDOW);

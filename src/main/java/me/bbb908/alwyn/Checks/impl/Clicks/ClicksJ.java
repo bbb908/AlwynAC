@@ -21,7 +21,7 @@ public class ClicksJ extends ClickPatternCheck {
     private long lastSwing;
 
     public ClicksJ() {
-        super("J", 2, CheckStatus.Active);
+        super("J", 2, CheckStatus.Experimental);
     }
 
     @Override

@@ -10,7 +10,7 @@ public class ClicksP extends AutoClickerCheck {
     private final Deque<Integer> delays = new ArrayDeque<>();
 
     public ClicksP() {
-        super("P", 3, CheckStatus.Active);
+        super("P", 3, CheckStatus.Experimental);
     }
 
     @Override

@@ -9,7 +9,7 @@ import me.bbb908.alwyn.Util.Math.Collection;
 
 public class InventoryDelay extends Check {
     public InventoryDelay() {
-        super("Inventory","Delay", CheckType.Inventory,10, CheckStatus.Active);
+        super("Inventory","Delay", CheckType.Inventory,10, CheckStatus.Experimental);
     }
 
     long lts = 0L;

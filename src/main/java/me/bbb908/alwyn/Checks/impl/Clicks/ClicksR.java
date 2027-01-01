@@ -11,7 +11,7 @@ public class ClicksR extends AutoClickerCheck {
     private int vl;
 
     public ClicksR() {
-        super("R", 3, CheckStatus.Active);
+        super("R", 3, CheckStatus.Experimental);
     }
 
     @Override

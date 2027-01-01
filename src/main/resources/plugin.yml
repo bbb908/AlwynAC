@@ -1,5 +1,5 @@
 name: Alwyn
-version: '1'
+version: 'B5'
 main: me.bbb908.alwyn.Alwyn
 api-version: '1.17'
 authors: [ bbb908 ]
@@ -7,7 +7,7 @@ description: Alwyn packet based anticheat
 commands:
   alwyn:
     description: Alwyn anticheat commands
-    usage: /alwyn <alerts|status|reload|ban <player> <true|false>|dataset>
+    usage: /alwyn <alerts|status|reload|ban <player> <true|false>|dataset|flag <player> [check]>
 permissions:
   alwyn.alerts:
     description: Receive Alwyn violation alerts

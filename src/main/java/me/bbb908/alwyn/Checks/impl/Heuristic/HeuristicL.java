@@ -65,7 +65,7 @@ public class HeuristicL extends Check {
     private long lastRotMs = 0;
 
     public HeuristicL() {
-        super("Aim", "L", CheckType.Heuristic, 5, CheckStatus.Mitigation);
+        super("Aim", "L", CheckType.Heuristic, 5, CheckStatus.Experimental);
     }
 
     @Override

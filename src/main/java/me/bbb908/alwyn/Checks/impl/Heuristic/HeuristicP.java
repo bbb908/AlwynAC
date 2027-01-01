@@ -22,7 +22,7 @@ public class HeuristicP extends Check {
     private int combatTicks = 0;
 
     public HeuristicP() {
-        super("Aim", "P", CheckType.Heuristic, 10, CheckStatus.Active);
+        super("Aim", "P", CheckType.Heuristic, 10, CheckStatus.Experimental);
     }
 
     @Override

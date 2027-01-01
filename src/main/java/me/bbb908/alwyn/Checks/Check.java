@@ -40,6 +40,13 @@ public abstract class Check {
         this.profile = profile;
     }
 
+    /**
+     * Whether this check should be skipped entirely for Bedrock/Floodgate players.
+     */
+    public boolean isBedrockExempt() {
+        return checkType == CheckType.Scaffold;
+    }
+
     public void resetFlags() {
         buffer = 0;
         flags = 0;

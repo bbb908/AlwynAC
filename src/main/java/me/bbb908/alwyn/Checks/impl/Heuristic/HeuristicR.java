@@ -50,7 +50,7 @@ public class HeuristicR extends Check {
                 double weightedValue = ((rPitch/avgPitch)/((double) aimHandler.sens/35)) * movementHandler.deltaXZ;
 
                 if (weightedValue > 1.5 && movementHandler.deltaXZ < 0.4) {
-                    flag("Weighted motion: "+weightedValue);
+                    //flag("Weighted motion: "+weightedValue); Retired, to be replaced
                 }
 
                 rots.clear();

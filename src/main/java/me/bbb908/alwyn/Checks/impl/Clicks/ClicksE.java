@@ -43,7 +43,7 @@ public class ClicksE extends ClickerCheck {
     private double lastReportedPositionZ;
 
     public ClicksE() {
-        super("E", 2, CheckStatus.Active);
+        super("E", 2, CheckStatus.Experimental);
     }
 
     @Override
