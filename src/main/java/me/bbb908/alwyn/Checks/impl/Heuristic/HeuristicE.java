@@ -15,7 +15,7 @@ import me.bbb908.alwyn.Util.Math.Collection;
 public class HeuristicE extends Check {
     public HeuristicE() {
         super("Aim","E",
-                CheckType.Heuristic, 3, CheckStatus.Experimental);
+                CheckType.Heuristic, 3, CheckStatus.Active);
     }
 
     Collection rots = new Collection(500,true);

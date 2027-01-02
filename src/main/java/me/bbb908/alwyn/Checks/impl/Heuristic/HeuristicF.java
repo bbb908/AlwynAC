@@ -11,7 +11,7 @@ public class HeuristicF extends Check {
     private static final double GCD_TOLERANCE = 1E-4;
 
     public HeuristicF() {
-        super("Aim", "F", CheckType.Heuristic, 3, CheckStatus.Experimental);
+        super("Aim", "F", CheckType.Heuristic, 3, CheckStatus.Active);
     }
 
     int rotationPacketTicks = 0;

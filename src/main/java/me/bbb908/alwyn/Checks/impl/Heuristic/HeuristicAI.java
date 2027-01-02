@@ -24,7 +24,7 @@ public class HeuristicAI extends Check {
     Deque<Double> pitchDeltas = new ArrayDeque<>();
 
     public HeuristicAI() {
-        super("Aim", "AI", CheckType.Heuristic, 6, CheckStatus.Experimental);
+        super("Aim", "AI", CheckType.Heuristic, 6, CheckStatus.Active);
     }
 
     @Override

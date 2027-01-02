@@ -17,7 +17,7 @@ import java.util.List;
 public class HeuristicO extends Check {
 
     public HeuristicO() {
-        super("Aim", "O", CheckType.Heuristic, 10, CheckStatus.Experimental);
+        super("Aim", "O", CheckType.Heuristic, 10, CheckStatus.Mitigation);
     }
 
     private float lastYaw = Float.NaN;

@@ -25,7 +25,7 @@ public class ClicksH extends ClickPatternCheck {
     private long started = System.currentTimeMillis();
 
     public ClicksH() {
-        super("H", 2, CheckStatus.Experimental);
+        super("H", 2, CheckStatus.Active);
     }
 
     @Override

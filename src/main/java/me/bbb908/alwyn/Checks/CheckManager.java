@@ -20,6 +20,7 @@ import org.bukkit.entity.Player;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class CheckManager {
 
@@ -30,10 +31,15 @@ public class CheckManager {
     public void createChecksForProfile(Profile profile) {
 
         List<Check> checks = createCheckInstances();
+        boolean bedrock = BedrockUtil.isBedrockPlayer(profile.getPlayer());
+        checks.removeIf(check -> bedrock ? check.isBedrockExempt() : check.isBedrockOnly());
 
         for (Check check : checks) {
             check.setProfile(profile);
             checkSettingsManager.apply(check);
+            if (bedrock && check.checkType != CheckType.Scaffold) {
+                check.checkStatus = CheckStatus.Experimental;
+            }
         }
 
         checkList.put(profile, checks);
@@ -179,9 +185,14 @@ public class CheckManager {
     public void reloadCheckSettings() {
         checkSettingsManager.reload(createCheckInstances());
 
-        for (List<Check> checks : checkList.values()) {
+        for (Map.Entry<Profile, List<Check>> entry : checkList.entrySet()) {
+            List<Check> checks = entry.getValue();
             checkSettingsManager.applyAll(checks);
+            boolean bedrock = BedrockUtil.isBedrockPlayer(entry.getKey().getPlayer());
             for (Check check : checks) {
+                if (bedrock && check.checkType != CheckType.Scaffold) {
+                    check.checkStatus = CheckStatus.Experimental;
+                }
                 if (check instanceof AimFlash) {
                     ((AimFlash) check).reloadSettings(Alwyn.instance.getConfig());
                 }
@@ -220,7 +231,7 @@ public class CheckManager {
         if (PacketCategoryUtil.isMovementPacket(event.getPacketType())) {
             for (Check check : checks) {
                 if (check.enabled && check.checkType == CheckType.Motion
-                        && !(bedrock && check.isBedrockExempt())) {
+                        && shouldProcess(check, bedrock)) {
                     check.processPacket(event);
                 }
             }
@@ -230,7 +241,7 @@ public class CheckManager {
                 || PacketCategoryUtil.isAttackPacket(event)) {
             for (Check check : checks) {
                 if (check.enabled && check.checkType == CheckType.Rotation
-                        && !(bedrock && check.isBedrockExempt())) {
+                        && shouldProcess(check, bedrock)) {
                     check.processPacket(event);
                 }
             }
@@ -240,14 +251,14 @@ public class CheckManager {
                 || PacketCategoryUtil.isFlyingPacket(event.getPacketType())) {
             for (Check check : checks) {
                 if (check.enabled && check.checkType == CheckType.Scaffold
-                        && !(bedrock && check.isBedrockExempt())) {
+                        && shouldProcess(check, bedrock)) {
                     check.processPacket(event);
                 }
             }
         } else if (PacketCategoryUtil.isInventoryClick(event)) {
             for (Check check : checks) {
                 if (check.enabled && check.checkType == CheckType.Inventory
-                        && !(bedrock && check.isBedrockExempt())) {
+                        && shouldProcess(check, bedrock)) {
                     check.processPacket(event);
                 }
             }
@@ -255,10 +266,17 @@ public class CheckManager {
 
         for (Check check : checks) {
             if (check.enabled && CheckCategoryUtil.isPacketCheck(check.checkType)
-                    && !(bedrock && check.isBedrockExempt())) {
+                    && shouldProcess(check, bedrock)) {
                 check.processPacket(event);
             }
         }
+    }
+
+    private static boolean shouldProcess(Check check, boolean bedrock) {
+        if (bedrock) {
+            return !check.isBedrockExempt();
+        }
+        return !check.isBedrockOnly();
 
     }
 

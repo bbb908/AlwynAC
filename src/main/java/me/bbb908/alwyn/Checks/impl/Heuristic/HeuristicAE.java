@@ -24,7 +24,7 @@ public class HeuristicAE extends Check {
     List<double[]> currentWindow = new ArrayList<>();
 
     public HeuristicAE() {
-        super("Aim", "AE", CheckType.Heuristic, 6, CheckStatus.Experimental);
+        super("Aim", "AE", CheckType.Heuristic, 6, CheckStatus.Active);
     }
 
     @Override

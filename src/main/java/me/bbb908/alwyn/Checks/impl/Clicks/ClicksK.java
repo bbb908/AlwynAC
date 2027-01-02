@@ -15,7 +15,7 @@ public class ClicksK extends ClickTickAlignedCheck {
     private int instantVl;
 
     public ClicksK() {
-        super("K", 2, CheckStatus.Experimental);
+        super("K", 2, CheckStatus.Active);
     }
 
     @Override

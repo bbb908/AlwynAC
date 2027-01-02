@@ -14,7 +14,7 @@ import org.bukkit.block.Block;
 public class HeuristicA extends Check {
 
     public HeuristicA() {
-        super("Aim", "A", CheckType.Heuristic,3, CheckStatus.Experimental);
+        super("Aim", "A", CheckType.Heuristic,3, CheckStatus.Mitigation);
     }
 
     Collection pitchAccel = new Collection(12,true);

@@ -15,7 +15,7 @@ import java.util.List;
 public class HeuristicI extends Check {
 
     public HeuristicI() {
-        super("Aim", "I", CheckType.Heuristic, 10, CheckStatus.Experimental);
+        super("Aim", "I", CheckType.Heuristic, 10, CheckStatus.Active);
     }
 
     private static class KinematicFrame {

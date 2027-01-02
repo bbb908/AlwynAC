@@ -8,7 +8,7 @@ import me.bbb908.alwyn.Util.Math.Collection;
 
 public class InventoryDelay2 extends Check {
     public InventoryDelay2() {
-        super("Inventory","Delay2", CheckType.Inventory,10, CheckStatus.Experimental);
+        super("Inventory","Delay2", CheckType.Inventory,10, CheckStatus.Mitigation);
     }
 
     long lts = 0L;

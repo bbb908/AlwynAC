@@ -22,7 +22,7 @@ public class HeuristicAG extends Check {
     int[] run = {0, 0};
 
     public HeuristicAG() {
-        super("Aim", "AG", CheckType.Heuristic, 6, CheckStatus.Experimental);
+        super("Aim", "AG", CheckType.Heuristic, 6, CheckStatus.Active);
     }
 
     @Override

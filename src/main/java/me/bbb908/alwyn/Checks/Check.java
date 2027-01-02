@@ -47,6 +47,13 @@ public abstract class Check {
         return checkType == CheckType.Scaffold;
     }
 
+    /**
+     * Whether this check should only run for Bedrock/Floodgate players.
+     */
+    public boolean isBedrockOnly() {
+        return checkType == CheckType.Heuristic;
+    }
+
     public void resetFlags() {
         buffer = 0;
         flags = 0;

@@ -29,7 +29,7 @@ public class HeuristicAC extends Check {
     Deque<Double> pitchWindow = new ArrayDeque<>();
 
     public HeuristicAC() {
-        super("Aim", "AC", CheckType.Heuristic, 6, CheckStatus.Experimental);
+        super("Aim", "AC", CheckType.Heuristic, 6, CheckStatus.Active);
     }
 
     @Override

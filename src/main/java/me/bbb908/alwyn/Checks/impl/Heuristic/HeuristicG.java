@@ -8,7 +8,7 @@ import me.bbb908.alwyn.Checks.CheckType;
 public class HeuristicG extends Check {
 
     public HeuristicG() {
-        super("Aim", "G", CheckType.Heuristic, 3, CheckStatus.Experimental);
+        super("Aim", "G", CheckType.Heuristic, 3, CheckStatus.Active);
     }
 
     private int lastSens = 0;

@@ -15,7 +15,7 @@ import java.util.List;
 public class HeuristicJ extends Check {
 
     public HeuristicJ() {
-        super("Aim", "J", CheckType.Heuristic, 10, CheckStatus.Experimental);
+        super("Aim", "J", CheckType.Heuristic, 10, CheckStatus.Active);
     }
 
     private record AxisFrame(float deltaYaw, float deltaPitch, float pitch) {}
